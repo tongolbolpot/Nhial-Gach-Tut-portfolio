@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nhial Gach Tut (Yohanis Nhial) — Official Digital Portfolio &amp; CV</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070b14',
+            slateDeep: '#0f172a',
+            slateCard: '#132038',
+            gold: {
+              DEFAULT: '#f59e0b',
+              light: '#fbbf24',
+              dark: '#d97706',
+            },
+            cyan: {
+              DEFAULT: '#06b6d4',
+              light: '#22d3ee',
+              dark: '#0891b2',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base Obsidian & Slate Theme with Realistic Depth */
+    body {
+      background-color: #070b14;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Realistic Multi-Layered Atmospheric Background */
+    .realistic-bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #realistic-depth-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Warm Gold & Cool Cyan Studio Light Pools + Depth Vignette */
+    .realistic-lighting-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 48% at 14% 10%, rgba(245, 158, 11, 0.14), transparent 62%),
+        radial-gradient(ellipse 62% 52% at 88% 18%, rgba(6, 182, 212, 0.15), transparent 64%),
+        radial-gradient(ellipse 75% 55% at 50% 82%, rgba(15, 23, 42, 0.58), transparent 72%),
+        radial-gradient(circle at center, transparent 42%, rgba(4, 7, 14, 0.78) 100%);
+    }
+
+    /* Gold to Cyan Gradient Typography */
+    .text-gradient {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 48%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Realistic Surface Cards with Subtle Top Rim Light & Depth Shadow */
+    .glass-card {
+      background: linear-gradient(160deg, rgba(19, 32, 56, 0.92) 0%, rgba(12, 20, 38, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+        0 14px 32px -14px rgba(2, 6, 15, 0.85);
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow:
+        inset 0 1px 0 0 rgba(251, 191, 36, 0.16),
+        0 20px 38px -14px rgba(6, 182, 212, 0.22);
+    }
+
+    /* Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+  </style>
+</head>
+
+<body class="bg-obsidian text-slate-100 antialiased selection:bg-gold/30 selection:text-gold-light relative">
+
+  <!-- Realistic Multi-Layered Atmospheric Background (Depth Canvas + Ambient Lighting) -->
+  <div class="realistic-bg-layer" aria-hidden="true">
+    <canvas id="realistic-depth-canvas"></canvas>
+    <div class="realistic-lighting-overlay"></div>
+  </div>
+
+  <!-- Hidden File Input for Local Portrait & Gallery Uploads (FileReader API) -->
+  <input type="file" id="device-photo-input" accept="image/*" class="hidden" />
+
+  <!-- Non-blocking Toast Notification Banner -->
+  <div id="toast-box" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-slateDeep/95 border border-cyan/50 shadow-2xl backdrop-blur-md">
+      <div class="w-8 h-8 rounded-lg bg-cyan/15 text-cyan-light flex items-center justify-center shrink-0">
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <p id="toast-title" class="text-xs sm:text-sm font-bold text-white">Completed</p>
+        <p id="toast-sub" class="text-xs text-slate-300">Action processed successfully.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. DISMISSIBLE TOP WELCOME BANNER ==================== -->
+  <div id="top-welcome-bar" class="relative z-40 bg-gradient-to-r from-slateDeep/95 via-[#162440]/95 to-slateDeep/95 border-b border-gold/35 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/40 text-gold-light flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+          <i class="fa-solid fa-briefcase"></i>
+        </span>
+        <div>
+          <p class="text-xs sm:text-sm font-bold text-gold-light tracking-wide">
+            Welcome to the Official Digital Portfolio of Nhial Gach Tut (Yohanis Nhial)
+          </p>
+          <p class="text-xs text-slate-300">
+            Gambella, Ethiopia • B.Sc. Information Technology (WSU, 3.36 CGPA, 69% Exit Exam) • Microsoft Certified: Fabric Data Engineer Associate • PMP® • Founder &amp; Lead Instructor at NAATH TECH ACADEMY.
+          </p>
+        </div>
+      </div>
+
+      <button type="button" onclick="dismissWelcomeBar()" aria-label="Dismiss welcome banner" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors shrink-0">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY HEADER & NAVIGATION ==================== -->
+  <header class="sticky top-0 z-30 bg-obsidian/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 flex items-center justify-between gap-3">
+        <!-- Circular Gold-Bordered Portrait Brand Logo -->
+        <a href="#hero" class="flex items-center gap-3 group">
+          <img id="nav-portrait-logo" src="" alt="Nhial Gach Tut Official Logo" class="w-10 h-10 rounded-full border-2 border-gold shadow-md shadow-gold/20 object-cover shrink-0 group-hover:border-cyan-light transition-colors" />
+          <div>
+            <span class="block text-sm sm:text-base font-extrabold text-white group-hover:text-gold-light transition-colors">
+              Nhial Gach Tut <span class="text-cyan-light font-mono text-xs font-normal">(Yohanis Nhial)</span>
+            </span>
+            <span class="block text-[11px] font-mono text-slate-400">Gambella, Ethiopia • B.Sc. IT • PMP®</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden xl:flex items-center gap-1 text-xs font-medium" aria-label="Primary Navigation">
+          <a href="#hero" class="px-2.5 py-2 rounded-lg text-slate-300 hover:text-gold-light hover:bg-slateDeep transition-colors">Overview</a>
+          <a href="#education" class="px-2.5 py-2 rounded-lg text-slate-300 hover:text-gold-light hover:bg-slateDeep transition-colors">Education</a>
+          <a href="#recommendations" class="px-2.5 py-2 rounded-lg text-cyan-light hover:text-gold-light hover:bg-slateDeep transition-colors">Endorsements</a>
+          <a href="#experience" class="px-2.5 py-2 rounded-lg text-slate-300 hover:text-gold-light hover:bg-slateDeep transition-colors">Experience</a>
+          <a href="#internships" class="px-2.5 py-2 rounded-lg text-slate-300 hover:text-gold-light hover:bg-slateDeep transition-colors">Internships</a>
+          <a href="#certifications" class="px-2.5 py-2 rounded-lg text-gold-light hover:bg-slateDeep transition-colors">Certifications (28)</a>
+          <a href="#books" class="px-2.5 py-2 rounded-lg text-slate-300 hover:text-gold-light hover:bg-slateDeep transition-colors">Books</a>
+          <a href="#cv-section" class="px-2.5 py-2 rounded-lg text-cyan-light hover:text-gold-light hover:bg-slateDeep transition-colors">CV</a>
+          <a href="#projects" class="px-2.5 py-2 rounded-lg text-slate-300 hover:text-gold-light hover:bg-slateDeep transition-colors">Projects</a>
+          <a href="#gallery" class="px-2.5 py-2 rounded-lg text-slate-300 hover:text-gold-light hover:bg-slateDeep transition-colors">Gallery</a>
+          <button type="button" onclick="openCvModal()" class="ml-1 px-3 py-2 rounded-xl font-bold bg-cyan/15 text-cyan-light border border-cyan/40 hover:bg-cyan/25 transition-colors">
+            <i class="fa-solid fa-file-arrow-down mr-1"></i> Download CV
+          </button>
+          <a href="#contact" class="ml-1 px-3.5 py-2 rounded-xl font-bold bg-gradient-to-r from-gold to-gold-dark text-obsidian hover:from-gold-light hover:to-gold transition-all shadow-lg shadow-gold/20">Contact</a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open Navigation Menu" class="xl:hidden p-2.5 rounded-xl bg-slateDeep border border-slate-700 text-slate-200 hover:text-gold-light">
+          <i id="mobile-menu-icon" class="fa-solid fa-bars text-base"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu-drawer" class="hidden xl:hidden bg-slateDeep/95 backdrop-blur-md border-t border-slate-800 px-4 py-4 space-y-1.5 shadow-2xl">
+      <a href="#hero" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-obsidian hover:text-gold-light">Overview</a>
+      <a href="#education" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-obsidian hover:text-gold-light">Education &amp; Credentials</a>
+      <a href="#recommendations" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-cyan-light hover:bg-obsidian hover:text-gold-light">Faculty Endorsements (4 Letters)</a>
+      <a href="#experience" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-obsidian hover:text-gold-light">Leadership &amp; Online Teaching</a>
+      <a href="#internships" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-obsidian hover:text-gold-light">Internships (6 Roles)</a>
+      <a href="#certifications" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-gold-light hover:bg-obsidian">Verified Certifications (28)</a>
+      <a href="#books" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-obsidian hover:text-gold-light">Books (Nuer Is One Nation &amp; Tech)</a>
+      <a href="#cv-section" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-cyan-light hover:bg-obsidian hover:text-gold-light">Curriculum Vitae (CV)</a>
+      <a href="#projects" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-obsidian hover:text-gold-light">Projects &amp; Innovations</a>
+      <a href="#gallery" onclick="closeMobileMenu()" class="block px-3.5 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-obsidian hover:text-gold-light">Interactive Photo Gallery</a>
+      <button type="button" onclick="closeMobileMenu(); openCvModal();" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-center bg-cyan/20 text-cyan-light border border-cyan/40 mt-1">
+        <i class="fa-solid fa-file-arrow-down mr-1.5"></i> Preview &amp; Download CV
+      </button>
+      <a href="#contact" onclick="closeMobileMenu()" class="block px-3.5 py-3 rounded-xl text-sm font-bold text-center bg-gold text-obsidian mt-1">Contact Nhial Gach Tut</a>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section id="hero" class="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+        <!-- Left Column: Greeting, Name, Titles, Contact & CTAs -->
+        <div class="lg:col-span-7 space-y-6 reveal">
+          <div class="inline-flex flex-wrap items-center gap-2 px-4 py-2 rounded-2xl bg-slateDeep/90 border border-cyan/35 text-xs sm:text-sm font-mono">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-cyan-light font-semibold">Available for Data, Software, Project Management &amp; EdTech Roles</span>
+            <span class="text-slate-500">•</span>
+            <span class="text-gold-light"><i class="fa-solid fa-location-dot mr-1"></i>Gambella, Ethiopia</span>
+          </div>
+
+          <div>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
+              Nhial Gach Tut
+              <span class="block text-2xl sm:text-3xl lg:text-4xl font-extrabold mt-1 text-gradient">(Yohanis Nhial)</span>
+            </h1>
+            <p class="text-sm sm:text-base lg:text-lg font-semibold text-gold-light mt-4 leading-relaxed">
+              IT Instructor <span class="text-slate-500 mx-1">|</span> Founder &amp; Lead Instructor at NAATH TECH ACADEMY <span class="text-slate-500 mx-1">|</span> Microsoft Certified Data Engineer <span class="text-slate-500 mx-1">|</span> PMP® <span class="text-slate-500 mx-1">|</span> Author of "Nuer Is One Nation"
+            </p>
+          </div>
+
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+            Information Technology graduate (<strong class="text-white">Wolaita Sodo University, CGPA 3.36, 69% National Exit Exam Pass</strong>), <strong class="text-cyan-light">Microsoft Certified: Fabric Data Engineer Associate</strong>, and <strong class="text-gold-light">Project Management Professional (PMP®)</strong>. Founder &amp; Lead Instructor of <strong class="text-white">NAATH TECH ACADEMY</strong> (180+ online learners), teaching Nuer youth and community members digital skills online while authoring <strong class="text-gold-light">Nuer Is One Nation</strong> and beginner-friendly technology guides.
+          </p>
+
+          <!-- Direct Contact & External Links Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slateDeep/90 border border-slate-800 hover:border-gold/40 transition-colors">
+              <span class="flex items-center gap-2.5 text-slate-200 truncate">
+                <i class="fa-solid fa-envelope text-gold-light shrink-0"></i>
+                <span class="truncate">yohanisnhial@gmail.com</span>
+              </span>
+              <button type="button" onclick="copyToClipboard('yohanisnhial@gmail.com', 'Email Copied')" class="px-2.5 py-1 rounded-lg bg-gold/15 text-gold-light font-mono text-xs hover:bg-gold/25 ml-2 shrink-0">
+                Copy
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slateDeep/90 border border-slate-800 hover:border-cyan/40 transition-colors">
+              <span class="flex items-center gap-2.5 text-slate-200">
+                <i class="fa-solid fa-phone text-cyan-light shrink-0"></i>
+                <span>+251 903 359 976</span>
+              </span>
+              <button type="button" onclick="copyToClipboard('+251 903 359 976', 'Phone Copied')" class="px-2.5 py-1 rounded-lg bg-cyan/15 text-cyan-light font-mono text-xs hover:bg-cyan/25 ml-2 shrink-0">
+                Copy
+              </button>
+            </div>
+
+            <a href="https://github.com/tongolbolpot" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 py-3 rounded-xl bg-slateDeep/90 border border-slate-800 hover:border-cyan/50 text-slate-200 transition-colors">
+              <span class="flex items-center gap-2.5 truncate">
+                <i class="fa-brands fa-github text-cyan-light text-base shrink-0"></i>
+                <span class="truncate">github.com/tongolbolpot</span>
+              </span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 shrink-0"></i>
+            </a>
+
+            <a href="https://tongolbolpot.github.io/NAATH-TECH-ACADEMY-PORTFOLLIO/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-4 py-3 rounded-xl bg-slateDeep/90 border border-slate-800 hover:border-gold/50 text-slate-200 transition-colors">
+              <span class="flex items-center gap-2.5 truncate">
+                <i class="fa-solid fa-graduation-cap text-gold-light shrink-0"></i>
+                <span class="truncate">NAATH TECH ACADEMY Portal</span>
+              </span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400 shrink-0"></i>
+            </a>
+          </div>
+
+          <!-- Primary CTA Buttons -->
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button type="button" onclick="openCvModal()" class="px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-gold to-gold-dark text-obsidian hover:from-gold-light hover:to-gold transition-all shadow-lg shadow-gold/20">
+              <i class="fa-solid fa-file-arrow-down mr-1.5"></i> View &amp; Download CV
+            </button>
+            <a href="#books" class="px-5 py-3 rounded-xl text-sm font-semibold bg-slateDeep/90 text-gold-light border border-gold/40 hover:bg-gold/10 transition-colors">
+              <i class="fa-solid fa-book mr-1.5"></i> Nuer Is One Nation
+            </a>
+            <a href="#certifications" class="px-5 py-3 rounded-xl text-sm font-semibold bg-slateDeep/90 text-cyan-light border border-cyan/40 hover:bg-cyan/10 transition-colors">
+              <i class="fa-solid fa-award mr-1.5"></i> 28 Certifications
+            </a>
+            <a href="#contact" class="px-5 py-3 rounded-xl text-sm font-semibold bg-obsidian/90 text-slate-200 border border-slate-700 hover:border-gold/50 transition-colors">
+              <i class="fa-solid fa-paper-plane mr-1.5"></i> Hire / Collaborate
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Circular Gold-Bordered Portrait Logo Card & Quick Stats -->
+        <div class="lg:col-span-5 reveal">
+          <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-6 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center gap-5">
+              <div class="relative group shrink-0">
+                <img id="hero-portrait-logo" src="" alt="Nhial Gach Tut Portrait Logo" onclick="openLightbox(0)" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-gold shadow-xl shadow-gold/20 object-cover cursor-pointer group-hover:border-cyan-light transition-colors" />
+                <span class="absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-full bg-obsidian border border-cyan/50 text-[10px] font-mono text-cyan-light">
+                  1000057769.png
+                </span>
+              </div>
+
+              <div class="text-center sm:text-left space-y-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-cyan/15 text-cyan-light border border-cyan/30">
+                  PORTFOLIO LOGO &amp; PROFILE
+                </span>
+                <h2 class="text-xl font-extrabold text-white">Nhial Gach Tut</h2>
+                <p class="text-xs text-slate-300">B.Sc. IT • Fabric Data Engineer • PMP®</p>
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1.5">
+                  <button type="button" onclick="triggerDeviceUpload(0)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-gold/15 text-gold-light border border-gold/40 hover:bg-gold/25 transition-colors">
+                    <i class="fa-solid fa-camera"></i> Upload Logo Photo
+                  </button>
+                  <button type="button" onclick="openLightbox(0)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-obsidian text-slate-300 border border-slate-700 hover:border-cyan/40 transition-colors">
+                    <i class="fa-solid fa-expand"></i> View
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Quick Stats Cards -->
+            <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/90">
+              <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-slate-800 hover:border-gold/40 transition-colors">
+                <div class="text-xl sm:text-2xl font-black text-gold-light">3.36 <span class="text-xs font-mono text-slate-400">CGPA</span></div>
+                <div class="text-xs text-slate-300 mt-0.5">B.Sc. IT • 69% Exit Exam Pass</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-slate-800 hover:border-cyan/40 transition-colors">
+                <div class="text-xl sm:text-2xl font-black text-cyan-light">28</div>
+                <div class="text-xs text-slate-300 mt-0.5">Verified Certifications</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-slate-800 hover:border-gold/40 transition-colors">
+                <div class="text-xl sm:text-2xl font-black text-white">180+</div>
+                <div class="text-xs text-slate-300 mt-0.5">Online Academy Students</div>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-obsidian/90 border border-slate-800 hover:border-cyan/40 transition-colors">
+                <div class="text-xl sm:text-2xl font-black text-emerald-400">6</div>
+                <div class="text-xs text-slate-300 mt-0.5">Tech Internships</div>
+              </div>
+            </div>
+
+            <!-- Spoken Languages & Community Impact Highlight -->
+            <div class="p-3.5 rounded-2xl bg-slateDeep/85 border border-slate-800 text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 font-mono">Spoken Languages:</span>
+                <span class="font-semibold text-gold-light text-right">English (B2 87/100), Amharic, Thok Naath</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-400 font-mono">Nuer Community Impact:</span>
+                <span class="font-semibold text-cyan-light text-right">Online Tech Teaching &amp; Unity Book</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. EDUCATION & ACADEMIC CREDENTIALS ==================== -->
+    <section id="education" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-gold-light">Academic Foundation &amp; Degrees</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Education &amp; <span class="text-gradient">Academic Credentials</span></h2>
+        </div>
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slateDeep/90 border border-gold/30 text-xs font-mono text-gold-light">
+          <i class="fa-solid fa-graduation-cap"></i> Official Registrar &amp; National Exam Records
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 1. Wolaita Sodo University -->
+        <article class="glass-card rounded-2xl p-6 sm:p-7 border-l-4 border-l-gold reveal">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-gold/15 text-gold-light border border-gold/35">
+              Graduated June 27, 2026
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              CGPA: 3.36 • Exit Exam: Pass (69%)
+            </span>
+          </div>
+          <h3 class="text-xl font-bold text-white">Bachelor of Science (B.Sc.) in Information Technology</h3>
+          <p class="text-sm font-semibold text-cyan-light mt-1">Wolaita Sodo University — School of Informatics</p>
+          <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+            Graduated from the Department of Information Technology (ID: <code class="text-gold-light text-xs">UGR/63890/14</code>, Entry 2020/21 G.C.) with a cumulative GPA of <strong class="text-white">3.36</strong> and passed the National Exit Exam with <strong class="text-cyan-light">69%</strong>. Coursework spanned Multimedia Systems, Data Mining &amp; Warehousing, Information Assurance &amp; Security, Distributed Systems, and Computer Maintenance.
+          </p>
+        </article>
+
+        <!-- 2. University of the People -->
+        <article class="glass-card rounded-2xl p-6 sm:p-7 border-l-4 border-l-cyan reveal">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+              2026 – Present (In Progress)
+            </span>
+            <span class="text-xs font-mono text-slate-400">Online Accredited Degree</span>
+          </div>
+          <h3 class="text-xl font-bold text-white">Bachelor of Science (B.Sc.) in Computer Science</h3>
+          <p class="text-sm font-semibold text-gold-light mt-1">University of the People (UoPeople)</p>
+          <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+            Pursuing a second undergraduate degree in Computer Science to deepen theoretical algorithms, software architecture, and global collaborative research, alongside active participation in UoPeople co-curricular strategy workshops.
+          </p>
+        </article>
+
+        <!-- 3. Mekdela College -->
+        <article class="glass-card rounded-2xl p-6 sm:p-7 border-l-4 border-l-gold reveal">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-gold/15 text-gold-light border border-gold/35">
+              TVET Level IV Qualification
+            </span>
+            <span class="text-xs font-mono text-slate-400">Gambella Campus</span>
+          </div>
+          <h3 class="text-xl font-bold text-white">Level IV in Web Development and Database Administration</h3>
+          <p class="text-sm font-semibold text-cyan-light mt-1">Mekdela College, Gambella Campus</p>
+          <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+            Completed intensive hands-on technical training in full-stack web design, relational database modeling, SQL administration, and enterprise data management.
+          </p>
+        </article>
+
+        <!-- 4. Gambella Secondary and Preparatory School -->
+        <article class="glass-card rounded-2xl p-6 sm:p-7 border-l-4 border-l-cyan reveal">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+              Secondary &amp; Preparatory Foundation
+            </span>
+            <span class="text-xs font-mono text-slate-400">NEAEA Certified</span>
+          </div>
+          <h3 class="text-xl font-bold text-white">Ethiopian Secondary School Leaving &amp; General Education Certificates</h3>
+          <p class="text-sm font-semibold text-gold-light mt-1">Gambella Secondary and Preparatory School</p>
+          <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+            Earned the <strong class="text-white">ESSLCE</strong> (Dec 2021 / 2014 E.C., Natural Science stream: Biology 89, Maths 70, Chemistry 61) and <strong class="text-white">EGSECE</strong> (Aug 2018 / 2010 E.C., Grade A in Nuer &amp; Civics, Grade B in Biology, English, Geography &amp; Chemistry) with consistent Grade A conduct.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FACULTY ENDORSEMENTS & RECOMMENDATIONS ==================== -->
+    <section id="recommendations" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-light">Official Academic References</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Faculty Endorsements &amp; <span class="text-gradient">Recommendations</span></h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+            Four official letters of recommendation issued by faculty leadership at Wolaita Sodo University, School of Informatics.
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slateDeep/90 border border-cyan/35 text-xs font-mono text-cyan-light">
+          <i class="fa-solid fa-stamp"></i> Verified University Letters
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Letter 1: Nuhamin Nigussie Shollo -->
+        <article class="glass-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-gold/15 text-gold-light border border-gold/30">
+                Ref: DIT/49/2018 E.C
+              </span>
+              <i class="fa-solid fa-quote-right text-gold/40 text-2xl"></i>
+            </div>
+            <blockquote class="text-sm text-slate-200 italic leading-relaxed">
+              "I came to know him as a matured personality with a pleasant character, especially in team working... I am highly confident that with the level of motivation, scientific knowledge and dedication to accomplish any responsibilities and tasks given by your organization."
+            </blockquote>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 text-gold-light flex items-center justify-center font-bold shrink-0">
+              NN
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Nuhamin Nigussie Shollo</h3>
+              <p class="text-xs text-cyan-light">Head, Department of Information Technology</p>
+              <p class="text-[11px] font-mono text-slate-400">Wolaita Sodo University • nuhamin.nigussie@wsu.edu.et</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Letter 2: Fisaha Solomon Herano -->
+        <article class="glass-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-cyan/15 text-cyan-light border border-cyan/30">
+                Issued: June 28, 2026
+              </span>
+              <i class="fa-solid fa-quote-right text-cyan/40 text-2xl"></i>
+            </div>
+            <blockquote class="text-sm text-slate-200 italic leading-relaxed">
+              "I taught him Information Assurance and Security. I observed that he was dedicated, interactive, and sincere in handling various tasks... I believe that he is in possession of excellent leadership qualities and his amiable disposition wins the heart and minds of many."
+            </blockquote>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-cyan/15 border border-cyan/35 text-cyan-light flex items-center justify-center font-bold shrink-0">
+              FS
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Fisaha Solomon Herano</h3>
+              <p class="text-xs text-gold-light">Director, International Relations Directorate &amp; IT Lecturer</p>
+              <p class="text-[11px] font-mono text-slate-400">Wolaita Sodo University • fisaha.solomon@wsu.edu.et</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Letter 3: Mr. Bereket Dea Getachew -->
+        <article class="glass-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-gold/15 text-gold-light border border-gold/30">
+                Ref: DIT/052/2026 • June 28, 2026
+              </span>
+              <i class="fa-solid fa-quote-right text-gold/40 text-2xl"></i>
+            </div>
+            <blockquote class="text-sm text-slate-200 italic leading-relaxed">
+              "His ability to understand complex concepts, coupled with his consistent effort to deepen his knowledge, made him one of the standout students in his cohort... He took on leadership roles and consistently displayed exceptional problem-solving skills and critical thinking abilities."
+            </blockquote>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold/15 border border-gold/35 text-gold-light flex items-center justify-center font-bold shrink-0">
+              BD
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Mr. Bereket Dea Getachew</h3>
+              <p class="text-xs text-cyan-light">Instructor &amp; Academic Advisor, Dept. of IT</p>
+              <p class="text-[11px] font-mono text-slate-400">Wolaita Sodo University • bekidea@gmail.com</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Letter 4: Aklilu Elias Kurika -->
+        <article class="glass-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-cyan/15 text-cyan-light border border-cyan/30">
+                4-Year Course Instructor
+              </span>
+              <i class="fa-solid fa-quote-right text-cyan/40 text-2xl"></i>
+            </div>
+            <blockquote class="text-sm text-slate-200 italic leading-relaxed">
+              "Having the pleasure of teaching him Multimedia Systems, Research Methodologies, Data Mining and Data Warehousing, Computer Maintenance and Technical Support, and Distributed Systems... He is a very hard worker, devoted, respected, and always helps his classmates."
+            </blockquote>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-cyan/15 border border-cyan/35 text-cyan-light flex items-center justify-center font-bold shrink-0">
+              AE
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Aklilu Elias Kurika</h3>
+              <p class="text-xs text-gold-light">Lecturer, Department of Information Technology</p>
+              <p class="text-[11px] font-mono text-slate-400">School of Informatics, Wolaita Sodo University</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 5. LEADERSHIP, ONLINE TEACHING & WORK EXPERIENCE TIMELINE ==================== -->
+    <section id="experience" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="mb-10 reveal">
+        <span class="text-xs font-mono uppercase tracking-wider text-gold-light">Leadership, Online Teaching &amp; Nuer Community Impact</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Leadership, Teaching &amp; <span class="text-gradient">Work Experience</span></h2>
+      </div>
+
+      <!-- Dedicated Nuer Online Teaching & Digital Empowerment Spotlight Banner -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 mb-8 border border-cyan/35 reveal">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-4xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+              <i class="fa-solid fa-chalkboard-user"></i> ONLINE TEACHING FOR THE NUER PEOPLE • NAATH TECH ACADEMY
+            </div>
+            <h3 class="text-2xl font-extrabold text-white">Teaching &amp; Empowering Nuer Youth and Community Members Online</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Through <strong class="text-gold-light">NAATH TECH ACADEMY</strong>, Nhial Gach Tut (Yohanis Nhial) has built an accessible online classroom serving <strong class="text-white">180+ active learners on WhatsApp</strong> and through his web learning portal—specifically reaching Nuer students, youth, and community members across regions so they can learn practical technology skills remotely without geographic barriers.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+              <div class="p-3 rounded-xl bg-obsidian/90 border border-slate-800">
+                <p class="font-bold text-gold-light">Structured Online Lessons</p>
+                <p class="text-slate-300 mt-0.5">Step-by-step guidance in basic computing, internet skills, data analysis, cybersecurity, and AI.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-obsidian/90 border border-slate-800">
+                <p class="font-bold text-cyan-light">Study Manuals &amp; Quizzes</p>
+                <p class="text-slate-300 mt-0.5">Free PDF study guides, practice exercises, and bilingual learning tools (Amharic-to-Thok Naath).</p>
+              </div>
+              <div class="p-3 rounded-xl bg-obsidian/90 border border-slate-800">
+                <p class="font-bold text-emerald-400">IT TECH CENTRE Pathway</p>
+                <p class="text-slate-300 mt-0.5">Coordinating with <strong class="text-white">IT TECH CENTRE</strong> (led by <strong class="text-white">Gatluak Pur</strong>) for hands-on practice and certification.</p>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+            <a href="https://tongolbolpot.github.io/NAATH-TECH-ACADEMY-PORTFOLLIO/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl text-xs font-mono font-bold text-center bg-gold text-obsidian hover:bg-gold-light transition-colors">
+              <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Visit Academy Portal
+            </a>
+            <a href="#contact" onclick="prefillInquiry('NAATH TECH ACADEMY Online Class Enrollment / Mentorship')" class="px-4 py-2.5 rounded-xl text-xs font-mono font-bold text-center bg-obsidian text-cyan-light border border-cyan/40 hover:bg-cyan/10 transition-colors">
+              <i class="fa-solid fa-user-plus mr-1"></i> Join / Inquire
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative border-l-2 border-slate-800 ml-3 sm:ml-6 space-y-8">
+        <!-- Role 1: NAATH TECH ACADEMY -->
+        <div class="relative pl-7 sm:pl-10 reveal">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-gold border-4 border-obsidian shadow-md shadow-gold/50"></span>
+          <div class="glass-card rounded-2xl p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gold/15 border border-gold/40 text-gold-light flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 3L2 8l10 5 10-5-10-5z" />
+                    <path d="M6 10.5v6c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-6" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-white">Founder &amp; Lead Instructor</h3>
+                  <p class="text-sm font-semibold text-cyan-light">NAATH TECH ACADEMY</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-gold/15 text-gold-light border border-gold/35">
+                  Present • 180+ Online Students
+                </span>
+                <span class="text-xs font-mono text-cyan-light">Gambella, Ethiopia</span>
+              </div>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-300 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-gold-light mt-1 text-xs shrink-0"></i>
+                <span>Founded and lead an active <strong class="text-white">180+ student online learning community on WhatsApp</strong> teaching Nuer youth and community members basic computing, internet skills, cybersecurity, data analysis, artificial intelligence, and advanced computing.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-cyan-light mt-1 text-xs shrink-0"></i>
+                <span>Engineered the official <a href="https://tongolbolpot.github.io/NAATH-TECH-ACADEMY-PORTFOLLIO/" target="_blank" rel="noopener noreferrer" class="text-gold-light underline hover:text-cyan-light">NAATH TECH ACADEMY Web Portal</a> featuring self-paced modules, downloadable PDF study manuals, interactive quizzes, and internship application forms.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-gold-light mt-1 text-xs shrink-0"></i>
+                <span>Partnered with <strong class="text-white">IT TECH CENTRE</strong> (led by <strong class="text-cyan-light">Gatluak Pur</strong>) to provide in-person laboratory training pathways and official course certification.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Role 2: Newland Computer Centre -->
+        <div class="relative pl-7 sm:pl-10 reveal">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-cyan border-4 border-obsidian shadow-md shadow-cyan/50"></span>
+          <div class="glass-card rounded-2xl p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-cyan/15 border border-cyan/40 text-cyan-light flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="12" rx="2" />
+                    <path d="M8 20h8M12 16v4" />
+                    <path d="M9 9l2 2-2 2M13 13h3" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-white">IT Instructor</h3>
+                  <p class="text-sm font-semibold text-gold-light">Newland Computer Centre</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+                  Present • Technical Instruction
+                </span>
+                <span class="text-xs font-mono text-slate-400">Gambella, Ethiopia</span>
+              </div>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-300 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-cyan-light mt-1 text-xs shrink-0"></i>
+                <span>Train learners in <strong class="text-white">Microsoft Office suites</strong>, computer fundamentals, operating systems, and hardware/software troubleshooting.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-check text-gold-light mt-1 text-xs shrink-0"></i>
+                <span>Deliver hands-on programming workshops covering <strong class="text-white">HTML5, CSS3, JavaScript, and introductory Python</strong>.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Role 3: Community School Teacher -->
+        <div class="relative pl-7 sm:pl-10 reveal">
+          <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-400 border-4 border-obsidian"></span>
+          <div class="glass-card rounded-2xl p-6 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-600 text-gold-light flex items-center justify-center shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    <path d="M8 7h8M8 11h6" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-white">Classroom Teacher (Grades 11 &amp; 12)</h3>
+                  <p class="text-sm font-semibold text-cyan-light">Community School, Gambella</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-800 text-slate-200 border border-slate-700">
+                  2022 – 2024 • Secondary Education
+                </span>
+                <span class="text-xs font-mono text-slate-400">Gambella, Ethiopia</span>
+              </div>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Taught secondary classroom instruction to <strong class="text-white">Grades 11 and 12</strong> students, developing structured lesson plans, preparing students for secondary examinations, and maintaining academic grading and attendance records with Microsoft Office tools.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. DEDICATED FILTERABLE INTERNSHIPS SECTION ==================== -->
+    <section id="internships" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-light">Industry &amp; Remote Experience</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Tech <span class="text-gradient">Internships</span></h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter Internships">
+          <button type="button" data-intern-filter="all" onclick="filterInternships('all')" class="intern-filter-btn px-4 py-2 rounded-xl text-xs font-mono font-bold bg-gold text-obsidian transition-colors">
+            All (6)
+          </button>
+          <button type="button" data-intern-filter="completed" onclick="filterInternships('completed')" class="intern-filter-btn px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-300 border border-slate-700 hover:border-emerald-400/50 transition-colors">
+            Completed (2)
+          </button>
+          <button type="button" data-intern-filter="active" onclick="filterInternships('active')" class="intern-filter-btn px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-300 border border-slate-700 hover:border-cyan/50 transition-colors">
+            Selected / Active (4)
+          </button>
+        </div>
+      </div>
+
+      <div id="internships-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- 1. AFRIMENT -->
+        <article data-intern-status="completed" class="intern-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 3v18h18" />
+                    <path d="M7 14l4-4 3 3 5-6" />
+                  </svg>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                  Completed • June 2026
+                </span>
+              </div>
+              <span class="text-xs font-mono text-gold-light">Data</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">AFRIMENT</h3>
+            <p class="text-xs font-semibold text-cyan-light mb-2.5">Career Enhancement Internship in Data Analysis</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Successfully completed the AFRIMENT Career Enhancement Internship Program in Data Analysis (June 2026 cohort), collaborating across industry partner tracks on data analytics workflows and reporting.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-gold-light">
+            Data Analysis • Cohort Certified • June 2026
+          </div>
+        </article>
+
+        <!-- 2. Auspify Technologies -->
+        <article data-intern-status="completed" class="intern-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-cyan/15 border border-cyan/35 text-cyan-light flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="4" />
+                    <path d="M8 12h8M12 8v8" />
+                  </svg>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                  Completed • Oct 2026
+                </span>
+              </div>
+              <span class="text-xs font-mono text-gold-light">4 Weeks</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">Auspify Technologies</h3>
+            <p class="text-xs font-semibold text-cyan-light mb-2.5">Python Data Analysis Intern</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Completed an intensive four-week remote internship with weekly reviews, delivering a <strong class="text-white">six-task Python exploratory data analysis</strong> on the Netflix catalog dataset (<code class="text-gold-light text-xs">netflix-data-analysis-python</code>).
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-cyan-light">
+            Python • Pandas • Netflix Dataset • GitHub
+          </div>
+        </article>
+
+        <!-- 3. SaiKet Systems -->
+        <article data-intern-status="active" class="intern-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/35 text-gold-light flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                  </svg>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+                  Selected / Active • Nov 2026
+                </span>
+              </div>
+              <span class="text-xs font-mono text-slate-400">Remote</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">SaiKet Systems</h3>
+            <p class="text-xs font-semibold text-gold-light mb-2.5">Software Development &amp; Data Analysis Intern</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Selected for remote software development and data analysis deliverables focusing on clean application architecture and analytical problem-solving.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-slate-400">
+            Software Engineering • Data Analytics
+          </div>
+        </article>
+
+        <!-- 4. Oasis Infobyte -->
+        <article data-intern-status="active" class="intern-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-cyan/15 border border-cyan/35 text-cyan-light flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18" />
+                    <path d="M3 12h18" />
+                  </svg>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+                  Selected / Active • Nov 2026
+                </span>
+              </div>
+              <span class="text-xs font-mono text-slate-400">Remote</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">Oasis Infobyte</h3>
+            <p class="text-xs font-semibold text-gold-light mb-2.5">Software Development &amp; Data Analysis Intern</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Selected for hands-on remote development sprints building interactive web applications and data science models.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-slate-400">
+            Web &amp; Software Dev • Data Science
+          </div>
+        </article>
+
+        <!-- 5. CodeAlpha -->
+        <article data-intern-status="active" class="intern-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gold/15 border border-gold/35 text-gold-light flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+                  Selected / Active • Nov 2026
+                </span>
+              </div>
+              <span class="text-xs font-mono text-slate-400">Remote</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">CodeAlpha</h3>
+            <p class="text-xs font-semibold text-gold-light mb-2.5">Software Development &amp; Data Analysis Intern</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Selected for remote software engineering and data analytics milestones emphasizing production-ready code, Git workflows, and insight visualization.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-slate-400">
+            Full-Stack &amp; Python • Data Visualization
+          </div>
+        </article>
+
+        <!-- 6. AustPy -->
+        <article data-intern-status="active" class="intern-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-cyan/15 border border-cyan/35 text-cyan-light flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="3" />
+                    <path d="M9 9h6v6H9z" />
+                  </svg>
+                </span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+                  Selected / Active • Nov 2026
+                </span>
+              </div>
+              <span class="text-xs font-mono text-slate-400">Remote</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">AustPy</h3>
+            <p class="text-xs font-semibold text-gold-light mb-2.5">Python Software &amp; Data Analysis Intern</p>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Selected for remote Python programming and data wrangling assignments covering automation scripts, statistical summaries, and clean data pipelines.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-slate-400">
+            Python Programming • Data Wrangling
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 7. SEARCHABLE & CATEGORIZED CERTIFICATIONS GRID (28) ==================== -->
+    <section id="certifications" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 reveal">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-gold-light">Globally Verified Credentials</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">28 Verified <span class="text-gradient">Certifications</span></h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+            Including Microsoft Certified: Fabric Data Engineer Associate, PMI Project Management Professional (PMP®), IBM/Coursera SQL &amp; Python, 4 Udacity Nanodegrees, 4 Cisco Academy credentials, and EF SET B2 (87/100).
+          </p>
+        </div>
+
+        <div class="relative w-full lg:w-80 shrink-0">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="cert-search-input" oninput="renderCertifications()" placeholder="Search title, issuer, or ID..." class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slateDeep/90 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-gold-light" />
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="flex flex-wrap gap-2 mb-7 reveal" role="group" aria-label="Filter Certifications by Category">
+        <button type="button" data-cert-cat="all" onclick="setCertCategory('all')" class="cert-cat-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-gold text-obsidian transition-colors">
+          All Credentials (28)
+        </button>
+        <button type="button" data-cert-cat="flagship" onclick="setCertCategory('flagship')" class="cert-cat-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-gold-light border border-gold/35 hover:bg-gold/10 transition-colors">
+          Flagship (3)
+        </button>
+        <button type="button" data-cert-cat="data-ai" onclick="setCertCategory('data-ai')" class="cert-cat-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-cyan-light border border-cyan/35 hover:bg-cyan/10 transition-colors">
+          Data &amp; AI (8)
+        </button>
+        <button type="button" data-cert-cat="software-net" onclick="setCertCategory('software-net')" class="cert-cat-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-200 border border-slate-700 hover:border-cyan/40 transition-colors">
+          Software, Cloud &amp; Networking (10)
+        </button>
+        <button type="button" data-cert-cat="leadership" onclick="setCertCategory('leadership')" class="cert-cat-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-200 border border-slate-700 hover:border-gold/40 transition-colors">
+          Leadership &amp; Humanitarian (7)
+        </button>
+      </div>
+
+      <!-- Dynamic Certifications Grid with Custom SVG Emblems -->
+      <div id="certifications-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 reveal"></div>
+    </section>
+
+    <!-- ==================== 8. BOOKS & PUBLICATIONS SECTION (FEATURING NUER IS ONE NATION) ==================== -->
+    <section id="books" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="mb-10 reveal">
+        <span class="text-xs font-mono uppercase tracking-wider text-gold-light">Authored Works, Unity Literature &amp; Study Manuals</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Books &amp; <span class="text-gradient">Publications</span></h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Flagship Book 1: Nuer Is One Nation -->
+        <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-center border border-gold/40 reveal">
+          <div class="w-44 sm:w-48 h-64 rounded-r-2xl rounded-l-md bg-gradient-to-br from-[#1b2948] via-[#0d162a] to-[#060a12] border-2 border-gold shadow-2xl p-4 flex flex-col justify-between shrink-0 relative">
+            <div class="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-gold/60 to-transparent rounded-l-md"></div>
+            <div>
+              <span class="text-[9px] font-mono uppercase tracking-widest text-cyan-light block">UNITY &amp; HERITAGE</span>
+              <h4 class="text-base font-black text-white mt-2 leading-snug">NUER IS ONE NATION</h4>
+              <p class="text-[11px] font-semibold text-gold-light mt-1">Shared Heritage, Peace &amp; Collective Progress</p>
+            </div>
+            <div class="border-t border-slate-700/80 pt-2">
+              <p class="text-[10px] font-mono text-slate-300">Nhial Gach Tut</p>
+              <p class="text-[9px] font-mono text-cyan-light">(Yohanis Nhial)</p>
+            </div>
+          </div>
+
+          <div class="space-y-4 flex-1">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold bg-gold/20 text-gold-light border border-gold/45">
+              Flagship Authored Book
+            </span>
+            <h3 class="text-2xl font-extrabold text-white">Nuer Is One Nation</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Authored by <strong class="text-white">Nhial Gach Tut (Yohanis Nhial)</strong>, <em class="text-gold-light">Nuer Is One Nation</em> celebrates unity, shared heritage, community solidarity, peacebuilding, and collective progress across the Nuer people—calling for mutual respect, reconciliation, and shared youth empowerment.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button type="button" onclick="openNuerBookModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-gold to-gold-dark text-obsidian hover:from-gold-light hover:to-gold transition-colors">
+                <i class="fa-solid fa-book-open mr-1.5"></i> Read Overview &amp; Request Copy
+              </button>
+              <a href="#contact" onclick="prefillInquiry('Request Copy: Nuer Is One Nation by Nhial Gach Tut')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-obsidian text-cyan-light border border-cyan/40 hover:bg-cyan/10 transition-colors">
+                <i class="fa-solid fa-envelope-open-text mr-1.5"></i> Request Copy
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 2: Breaking Down Modern Tech: A Beginner's Guide -->
+        <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-center reveal">
+          <div class="w-44 sm:w-48 h-64 rounded-r-2xl rounded-l-md bg-gradient-to-br from-[#162340] via-[#0b1222] to-[#070b14] border-2 border-cyan/50 shadow-2xl p-4 flex flex-col justify-between shrink-0 relative">
+            <div class="absolute inset-y-0 left-0 w-2.5 bg-gradient-to-r from-cyan/50 to-transparent rounded-l-md"></div>
+            <div>
+              <span class="text-[9px] font-mono uppercase tracking-widest text-cyan-light block">TECHNOLOGY SERIES</span>
+              <h4 class="text-sm font-black text-white mt-2 leading-snug">BREAKING DOWN MODERN TECH</h4>
+              <p class="text-[11px] font-semibold text-gold-light mt-1">A Beginner’s Guide</p>
+            </div>
+            <div class="border-t border-slate-700/80 pt-2">
+              <p class="text-[10px] font-mono text-slate-300">Nhial Gach Tut</p>
+              <p class="text-[9px] font-mono text-cyan-light">(Yohanis Nhial)</p>
+            </div>
+          </div>
+
+          <div class="space-y-4 flex-1">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+              Technical Guide
+            </span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-white">Breaking Down Modern Tech: A Beginner’s Guide</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Written in clear, accessible language for students and first-time tech learners, breaking down computing fundamentals, cybersecurity hygiene, data analysis essentials, internet literacy, and artificial intelligence.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button type="button" onclick="openBookModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan/20 text-cyan-light border border-cyan/45 hover:bg-cyan/30 transition-colors">
+                <i class="fa-solid fa-list-ul mr-1.5"></i> Preview Chapters
+              </button>
+              <a href="#contact" onclick="prefillInquiry('Book Copy Request: Breaking Down Modern Tech')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-obsidian text-gold-light border border-gold/40 hover:bg-gold/10 transition-colors">
+                <i class="fa-solid fa-envelope-open-text mr-1.5"></i> Request Copy
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- NAATH TECH ACADEMY PDF Study Manuals Card -->
+        <div class="lg:col-span-12 glass-card rounded-3xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6 reveal">
+          <div class="space-y-2 max-w-3xl">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+              Educational Study Manuals
+            </span>
+            <h3 class="text-xl font-extrabold text-white">NAATH TECH ACADEMY PDF Study Manuals</h3>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Authored structured PDF study manuals, lab workbooks, and assessment guides actively used by <strong class="text-white">180+ online learners</strong> across basic computing, internet skills, cybersecurity, data analysis, artificial intelligence, and advanced computing.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <a href="https://tongolbolpot.github.io/NAATH-TECH-ACADEMY-PORTFOLLIO/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-gold text-obsidian hover:bg-gold-light transition-colors">
+              Access Manuals on Portal <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+            </a>
+            <button type="button" onclick="openBookModal()" class="px-4 py-2.5 rounded-xl text-xs font-mono font-semibold bg-obsidian text-slate-200 border border-slate-700 hover:border-cyan/40">
+              View Tech Syllabus
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8B. BUILT-IN CURRICULUM VITAE (CV) PREVIEW & DOWNLOAD ==================== -->
+    <section id="cv-section" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8 reveal">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-light">Recruiter &amp; Partner Ready</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Curriculum Vitae <span class="text-gradient">(CV)</span></h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+            Preview Nhial Gach Tut’s complete CV on screen, open the full CV modal, download as an HTML/Printable CV (Save as PDF via print), download as Markdown (<code class="text-cyan-light">.md</code>), or copy to clipboard.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button type="button" onclick="openCvModal()" class="px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-gradient-to-r from-gold to-gold-dark text-obsidian hover:from-gold-light hover:to-gold transition-all">
+            <i class="fa-solid fa-up-right-from-square mr-1.5"></i> Full CV Modal
+          </button>
+          <button type="button" onclick="downloadCvHtml()" class="px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/40 hover:bg-cyan/25 transition-colors">
+            <i class="fa-solid fa-file-code mr-1.5"></i> Download CV (.html / PDF)
+          </button>
+          <button type="button" onclick="downloadCvMarkdown()" class="px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-200 border border-slate-700 hover:border-gold/40 transition-colors">
+            <i class="fa-solid fa-file-lines mr-1.5"></i> Download CV (.md)
+          </button>
+          <button type="button" onclick="copyCvText()" class="px-4 py-2.5 rounded-xl text-xs font-mono font-bold bg-obsidian text-gold-light border border-gold/40 hover:bg-gold/10 transition-colors">
+            <i class="fa-regular fa-copy mr-1.5"></i> Copy CV
+          </button>
+        </div>
+      </div>
+
+      <!-- On-Page CV Summary Sheet -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 reveal">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+          <div>
+            <h3 class="text-2xl font-black text-white">NHIAL GACH TUT (YOHANIS NHIAL)</h3>
+            <p class="text-sm font-semibold text-gold-light mt-0.5">
+              IT Instructor • Founder &amp; Lead Instructor (NAATH TECH ACADEMY) • Microsoft Certified: Fabric Data Engineer Associate • PMP®
+            </p>
+            <p class="text-xs font-mono text-slate-400 mt-1">
+              Gambella, Ethiopia • +251 903 359 976 • yohanisnhial@gmail.com • github.com/tongolbolpot
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-gold/15 text-gold-light border border-gold/35">WSU B.Sc. IT (3.36 CGPA)</span>
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">PMI PMP® #4438834</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm">
+          <div class="p-4 rounded-2xl bg-obsidian/85 border border-slate-800 space-y-2">
+            <h4 class="font-mono text-xs uppercase tracking-wider text-gold-light font-bold">Core Qualifications</h4>
+            <ul class="space-y-1.5 text-slate-300">
+              <li>• B.Sc. Information Technology (WSU, June 2026; 3.36 CGPA; 69% Exit Exam)</li>
+              <li>• B.Sc. Computer Science (UoPeople, 2026–Present)</li>
+              <li>• Level IV Web Dev &amp; Database Admin (Mekdela College)</li>
+              <li>• EF SET English: 87/100 (B2 Upper Intermediate)</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-obsidian/85 border border-slate-800 space-y-2">
+            <h4 class="font-mono text-xs uppercase tracking-wider text-cyan-light font-bold">Leadership &amp; Teaching</h4>
+            <ul class="space-y-1.5 text-slate-300">
+              <li>• Founder &amp; Lead Instructor, NAATH TECH ACADEMY (180+ online learners)</li>
+              <li>• Online tech instruction for Nuer youth &amp; community members</li>
+              <li>• IT Instructor, Newland Computer Centre (Gambella)</li>
+              <li>• Classroom Teacher, Community School (Grades 11–12, 2022–2024)</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-obsidian/85 border border-slate-800 space-y-2">
+            <h4 class="font-mono text-xs uppercase tracking-wider text-gold-light font-bold">Internships, Books &amp; Certs</h4>
+            <ul class="space-y-1.5 text-slate-300">
+              <li>• Internships: AFRIMENT, Auspify Technologies, SaiKet Systems, Oasis Infobyte, CodeAlpha, AustPy</li>
+              <li>• Books: <em>Nuer Is One Nation</em> &amp; <em>Breaking Down Modern Tech</em></li>
+              <li>• 28 Verified Certifications (Microsoft Fabric, PMI PMP®, IBM/Coursera, 4 Udacity Nanodegrees, 4 Cisco)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. FILTERABLE PROJECTS & INNOVATIONS ==================== -->
+    <section id="projects" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 reveal">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-gold-light">Software, Data &amp; Creative Prototypes</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Projects &amp; <span class="text-gradient">Innovations</span></h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter Projects">
+          <button type="button" data-proj-filter="all" onclick="filterProjects('all')" class="proj-filter-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-gold text-obsidian transition-colors">
+            All (6)
+          </button>
+          <button type="button" data-proj-filter="platforms" onclick="filterProjects('platforms')" class="proj-filter-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-300 border border-slate-700 hover:border-cyan/50 transition-colors">
+            Web Platforms &amp; Innovation
+          </button>
+          <button type="button" data-proj-filter="data" onclick="filterProjects('data')" class="proj-filter-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-300 border border-slate-700 hover:border-gold/50 transition-colors">
+            Data Analysis
+          </button>
+          <button type="button" data-proj-filter="creative" onclick="filterProjects('creative')" class="proj-filter-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-300 border border-slate-700 hover:border-cyan/50 transition-colors">
+            Games, Virtual Tours &amp; AI Music
+          </button>
+        </div>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Project 1: IFRC Limitless Youth Innovation Academy -->
+        <article data-proj-cat="platforms" class="proj-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-gold/15 text-gold-light border border-gold/35">
+                Selected • Oct 2026
+              </span>
+              <i class="fa-solid fa-lightbulb text-gold-light"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">IFRC Limitless Youth Innovation Academy</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Selected to advance in the global <strong class="text-white">IFRC Limitless Youth Innovation Academy</strong>, unlocking seed funding, prototype development, and peer mentorship to scale <strong class="text-cyan-light">NAATH TECH ACADEMY</strong>.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-gold-light">
+            Social Innovation • Seed Funding Track
+          </div>
+        </article>
+
+        <!-- Project 2: NAATH TECH ACADEMY Web Portal -->
+        <article data-proj-cat="platforms" class="proj-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+                EdTech Web Portal
+              </span>
+              <a href="https://tongolbolpot.github.io/NAATH-TECH-ACADEMY-PORTFOLLIO/" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-gold-light hover:underline">
+                Live Site <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </a>
+            </div>
+            <h3 class="text-lg font-bold text-white">NAATH TECH ACADEMY Web Portal</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Responsive dark-mode educational portal hosted on GitHub Pages featuring self-paced tech modules, PDF study guides, automated quizzes, and internship application forms.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-cyan-light">
+            HTML5 • Tailwind CSS • JavaScript • GitHub Pages
+          </div>
+        </article>
+
+        <!-- Project 3: Bilingual Web Learning Platform -->
+        <article data-proj-cat="platforms" class="proj-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-gold/15 text-gold-light border border-gold/35">
+                Interactive EdTech App
+              </span>
+              <span class="text-xs font-mono text-slate-400">Multi-Module</span>
+            </div>
+            <h3 class="text-lg font-bold text-white">Amharic-to-Thok Naath Web Learning Platform</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Multi-level interactive web learning platform (<code class="text-cyan-light text-xs">index.html</code>, <code class="text-cyan-light text-xs">course.html</code>, <code class="text-cyan-light text-xs">exam.html</code>) with structured language lessons, automated grading, and printable completion certificates.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-slate-400">
+            Interactive Modules • Automated Certificates
+          </div>
+        </article>
+
+        <!-- Project 4: Netflix Catalog Data Analysis -->
+        <article data-proj-cat="data" class="proj-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+                Python Data Analysis
+              </span>
+              <a href="https://github.com/tongolbolpot" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-gold-light hover:underline">
+                GitHub Repo <i class="fa-brands fa-github"></i>
+              </a>
+            </div>
+            <h3 class="text-lg font-bold text-white">Netflix Catalog Data Analysis</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Comprehensive six-task exploratory data analysis (<code class="text-gold-light text-xs">netflix-data-analysis-python</code>) examining content release trends, country distributions, ratings, and genre growth.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-cyan-light">
+            Python • Pandas • Exploratory Data Analysis
+          </div>
+        </article>
+
+        <!-- Project 5: Last Homeland & Ulang Central Farm -->
+        <article data-proj-cat="creative" class="proj-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-gold/15 text-gold-light border border-gold/35">
+                Game &amp; Virtual Tour Prototypes
+              </span>
+              <i class="fa-solid fa-gamepad text-gold-light"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Last Homeland HTML5 Game &amp; Ulang Central Farm Tour</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Designed browser-based HTML5 game prototypes including the tactical concept <strong class="text-white">Last Homeland</strong>, alongside an interactive 2D/3D virtual tour concept for <strong class="text-cyan-light">Ulang Central Farm</strong>.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-slate-400">
+            HTML5 Canvas • Interactive Simulations
+          </div>
+        </article>
+
+        <!-- Project 6: Songwriting & Multilingual AI Music Production -->
+        <article data-proj-cat="creative" class="proj-card glass-card rounded-2xl p-6 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/35">
+                Creative Audio Production
+              </span>
+              <i class="fa-solid fa-music text-cyan-light"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">Songwriting &amp; Multilingual AI Music Production</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Compose original song lyrics and produce full-length vocal and instrumental tracks across languages using generative AI music production tools.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono text-gold-light">
+            Songwriting • Multilingual AI Audio
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 10. INTERACTIVE 9-PHOTO LIGHTBOX GALLERY ==================== -->
+    <section id="gallery" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8 reveal">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-cyan-light">Visual Portfolio &amp; Brand Assets</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Interactive 9-Photo <span class="text-gradient">Lightbox Gallery</span></h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+            Click any photo to open the fullscreen Lightbox viewer, upload photos from your device (<code class="text-cyan-light">FileReader + localStorage</code>), or sync local image files.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button type="button" onclick="syncLocalImageFiles()" class="px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/40 hover:bg-cyan/25 transition-colors">
+            <i class="fa-solid fa-arrows-rotate mr-1.5"></i> Sync Local Image Files
+          </button>
+          <button type="button" id="reset-gallery-btn" onclick="resetGalleryToDefault()" class="hidden px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-gold-light border border-gold/40 hover:bg-gold/10 transition-colors">
+            <i class="fa-solid fa-rotate-left mr-1.5"></i> Restore Default Artwork
+          </button>
+        </div>
+      </div>
+
+      <!-- 9-Photo Grid -->
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal"></div>
+    </section>
+
+    <!-- ==================== 11. CONTACT & INQUIRY COMPOSER SECTION ==================== -->
+    <section id="contact" class="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto border-t border-slate-800/80">
+      <div class="mb-10 reveal">
+        <span class="text-xs font-mono uppercase tracking-wider text-gold-light">Connect &amp; Collaborate</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-1">Contact <span class="text-gradient">Nhial Gach Tut</span></h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Left Column: One-Click Copy & Direct Channels -->
+        <div class="lg:col-span-5 space-y-4 reveal">
+          <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
+              <div class="min-w-0">
+                <p class="text-xs font-mono text-slate-400">Official Email</p>
+                <p class="text-sm sm:text-base font-bold text-white truncate">yohanisnhial@gmail.com</p>
+              </div>
+              <button type="button" onclick="copyToClipboard('yohanisnhial@gmail.com', 'Email Copied')" class="px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-gold/15 text-gold-light border border-gold/40 hover:bg-gold/25 shrink-0">
+                <i class="fa-regular fa-copy mr-1"></i> Copy
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-800">
+              <div>
+                <p class="text-xs font-mono text-slate-400">Phone / WhatsApp</p>
+                <p class="text-sm sm:text-base font-bold text-white">+251 903 359 976</p>
+              </div>
+              <button type="button" onclick="copyToClipboard('+251 903 359 976', 'Phone Copied')" class="px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-cyan/15 text-cyan-light border border-cyan/40 hover:bg-cyan/25 shrink-0">
+                <i class="fa-regular fa-copy mr-1"></i> Copy
+              </button>
+            </div>
+
+            <div class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <p class="flex items-center gap-2.5">
+                <i class="fa-solid fa-location-dot text-gold-light w-4"></i>
+                <span><strong class="text-white">Base:</strong> Gambella, Ethiopia</span>
+              </p>
+              <p class="flex items-center gap-2.5">
+                <i class="fa-brands fa-github text-cyan-light w-4"></i>
+                <a href="https://github.com/tongolbolpot" target="_blank" rel="noopener noreferrer" class="underline hover:text-gold-light">github.com/tongolbolpot</a>
+              </p>
+              <p class="flex items-center gap-2.5">
+                <i class="fa-solid fa-globe text-gold-light w-4"></i>
+                <a href="https://tongolbolpot.github.io/NAATH-TECH-ACADEMY-PORTFOLLIO/" target="_blank" rel="noopener noreferrer" class="underline hover:text-cyan-light">NAATH TECH ACADEMY Portal</a>
+              </p>
+            </div>
+
+            <!-- Quick Pre-fill Inquiry Chips -->
+            <div class="pt-2 border-t border-slate-800">
+              <p class="text-[11px] font-mono text-slate-400 mb-2">Quick Inquiry Templates:</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="prefillInquiry('Request Copy: Nuer Is One Nation by Nhial Gach Tut')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-obsidian text-gold-light border border-gold/30 hover:bg-gold/10">
+                  Nuer Is One Nation Book
+                </button>
+                <button type="button" onclick="prefillInquiry('Data Engineering / Python Analysis Role')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-obsidian text-cyan-light border border-cyan/30 hover:bg-cyan/10">
+                  Data / Python Role
+                </button>
+                <button type="button" onclick="prefillInquiry('NAATH TECH ACADEMY Training & Partnership')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono bg-obsidian text-slate-200 border border-slate-700 hover:border-gold/40">
+                  Academy Partnership
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Pre-filled Inquiry Composer & Instant Preview -->
+        <div class="lg:col-span-7 reveal">
+          <div class="glass-card rounded-3xl p-6 sm:p-8">
+            <form id="contact-form" onsubmit="handleInquirySubmit(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="inq-name" class="block text-xs font-mono text-slate-300 mb-1.5">Your Name</label>
+                  <input type="text" id="inq-name" required placeholder="Your full name" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-sm text-white focus:outline-none focus:border-gold-light" />
+                </div>
+                <div>
+                  <label for="inq-email" class="block text-xs font-mono text-slate-300 mb-1.5">Your Email</label>
+                  <input type="email" id="inq-email" required placeholder="you@organization.com" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-light" />
+                </div>
+              </div>
+
+              <div>
+                <label for="inq-subject" class="block text-xs font-mono text-slate-300 mb-1.5">Subject</label>
+                <input type="text" id="inq-subject" value="Collaboration / Opportunity Inquiry" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-sm text-white focus:outline-none focus:border-gold-light" />
+              </div>
+
+              <div>
+                <label for="inq-message" class="block text-xs font-mono text-slate-300 mb-1.5">Message</label>
+                <textarea id="inq-message" rows="4" required placeholder="Write your message for Nhial Gach Tut..." class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-light"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button type="submit" class="px-5 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-gold to-gold-dark text-obsidian hover:from-gold-light hover:to-gold transition-all shadow-lg shadow-gold/20">
+                  <i class="fa-solid fa-paper-plane mr-1.5"></i> Generate Inquiry Preview
+                </button>
+                <button type="button" onclick="copyComposedInquiry()" class="px-4 py-3 rounded-xl text-sm font-semibold bg-obsidian text-cyan-light border border-cyan/40 hover:bg-cyan/10 transition-colors">
+                  <i class="fa-regular fa-copy mr-1.5"></i> Copy Formatted Inquiry
+                </button>
+                <a id="mailto-launch-link" href="mailto:yohanisnhial@gmail.com" class="px-4 py-3 rounded-xl text-sm font-semibold bg-slateDeep text-slate-200 border border-slate-700 hover:border-gold/40 transition-colors">
+                  <i class="fa-solid fa-envelope mr-1.5"></i> Open Mail App
+                </a>
+              </div>
+            </form>
+
+            <!-- Live Formatted Inquiry Output -->
+            <div id="inquiry-preview-panel" class="hidden mt-6 p-4 rounded-2xl bg-obsidian border border-gold/45 space-y-2">
+              <div class="flex items-center justify-between text-xs font-mono">
+                <span class="text-gold-light font-bold"><i class="fa-solid fa-check-circle mr-1"></i> Ready-to-Send Inquiry Preview</span>
+                <span class="text-cyan-light">Recipient: yohanisnhial@gmail.com</span>
+              </div>
+              <pre id="inquiry-preview-text" class="text-xs font-mono text-slate-200 whitespace-pre-wrap leading-relaxed"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER WITH CIRCULAR PORTRAIT LOGO ==================== -->
+  <footer class="relative z-10 border-t border-slate-800/80 bg-slateDeep/85 backdrop-blur-md py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-3">
+        <img id="footer-portrait-logo" src="" alt="Nhial Gach Tut Footer Logo" class="w-9 h-9 rounded-full border-2 border-gold object-cover shrink-0" />
+        <p><strong class="text-slate-200">Nhial Gach Tut (Yohanis Nhial)</strong> • Gambella, Ethiopia</p>
+      </div>
+      <p class="font-mono text-cyan-light text-center sm:text-right">
+        B.Sc. Information Technology • Microsoft Certified Data Engineer • PMP®
+      </p>
+    </div>
+  </footer>
+
+  <!-- ==================== NUER IS ONE NATION BOOK MODAL ==================== -->
+  <div id="nuer-book-modal" class="hidden fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeNuerBookModal()">
+    <div class="glass-card max-w-2xl w-full rounded-3xl p-6 sm:p-8 space-y-5 border-gold/50 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-cyan-light">FLAGSHIP BOOK OVERVIEW • UNITY &amp; HERITAGE</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Nuer Is One Nation</h3>
+          <p class="text-xs text-gold-light mt-0.5">Authored by Nhial Gach Tut (Yohanis Nhial)</p>
+        </div>
+        <button type="button" onclick="closeNuerBookModal()" aria-label="Close Nuer Is One Nation Modal" class="p-2.5 rounded-xl bg-obsidian text-slate-300 hover:text-gold-light border border-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-sm text-slate-300 leading-relaxed">
+        <strong class="text-white">Nuer Is One Nation</strong> explores the shared identity, historical resilience, cultural heritage, and collective future of the Nuer people. The book encourages unity over division, constructive peacebuilding, civic responsibility, and youth-led digital and educational advancement.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+          <p class="font-mono text-gold-light font-bold">Core Theme I</p>
+          <p class="font-bold text-white mt-0.5">Shared Heritage &amp; Unity</p>
+          <p class="text-xs text-slate-400 mt-1">Strengthening common bonds across communities and generations.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+          <p class="font-mono text-cyan-light font-bold">Core Theme II</p>
+          <p class="font-bold text-white mt-0.5">Peacebuilding &amp; Solidarity</p>
+          <p class="text-xs text-slate-400 mt-1">Promoting dialogue, reconciliation, and mutual support.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+          <p class="font-mono text-gold-light font-bold">Core Theme III</p>
+          <p class="font-bold text-white mt-0.5">Youth &amp; Digital Empowerment</p>
+          <p class="text-xs text-slate-400 mt-1">Pairing cultural pride with modern education and technology skills.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+          <p class="font-mono text-cyan-light font-bold">Core Theme IV</p>
+          <p class="font-bold text-white mt-0.5">Collective Progress</p>
+          <p class="text-xs text-slate-400 mt-1">Building sustainable institutions and shared community leadership.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3 pt-2">
+        <a href="#contact" onclick="closeNuerBookModal(); prefillInquiry('Request Copy: Nuer Is One Nation by Nhial Gach Tut')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-gold text-obsidian hover:bg-gold-light">
+          Request Book Copy
+        </a>
+        <button type="button" onclick="closeNuerBookModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-obsidian text-slate-200 border border-slate-700 hover:border-cyan/40">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TECH BOOK CHAPTER PREVIEW MODAL ==================== -->
+  <div id="book-modal" class="hidden fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeBookModal()">
+    <div class="glass-card max-w-2xl w-full rounded-3xl p-6 sm:p-8 space-y-5 border-gold/50 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-cyan-light">CHAPTER OUTLINE &amp; STUDY SYLLABUS</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Breaking Down Modern Tech: A Beginner’s Guide</h3>
+          <p class="text-xs text-gold-light mt-0.5">Authored by Nhial Gach Tut (Yohanis Nhial)</p>
+        </div>
+        <button type="button" onclick="closeBookModal()" aria-label="Close Book Modal" class="p-2.5 rounded-xl bg-obsidian text-slate-300 hover:text-gold-light border border-slate-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+          <p class="font-mono text-gold-light font-bold">Chapter 1–2</p>
+          <p class="font-bold text-white mt-0.5">Computing &amp; OS Fundamentals</p>
+          <p class="text-xs text-slate-400 mt-1">Hardware architecture, Windows/Linux workflows, and productivity mastery.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+          <p class="font-mono text-cyan-light font-bold">Chapter 3–4</p>
+          <p class="font-bold text-white mt-0.5">Internet &amp; Cybersecurity Essentials</p>
+          <p class="text-xs text-slate-400 mt-1">Digital hygiene, threat defense, safe browsing, and account protection.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+          <p class="font-mono text-gold-light font-bold">Chapter 5–6</p>
+          <p class="font-bold text-white mt-0.5">Data Analysis &amp; Python Basics</p>
+          <p class="text-xs text-slate-400 mt-1">Spreadsheets, SQL concepts, and introductory Python scripting for beginners.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-obsidian border border-slate-800">
+          <p class="font-mono text-cyan-light font-bold">Chapter 7–8</p>
+          <p class="font-bold text-white mt-0.5">Artificial Intelligence &amp; Web Skills</p>
+          <p class="text-xs text-slate-400 mt-1">Understanding modern AI tools, web building blocks, and digital careers.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3 pt-2">
+        <a href="#contact" onclick="closeBookModal(); prefillInquiry('Book Copy Request: Breaking Down Modern Tech')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-gold text-obsidian hover:bg-gold-light">
+          Request Book / PDF Copy
+        </a>
+        <button type="button" onclick="closeBookModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-obsidian text-slate-200 border border-slate-700 hover:border-cyan/40">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULL CURRICULUM VITAE (CV) MODAL ==================== -->
+  <div id="cv-modal" class="hidden fixed inset-0 z-50 bg-obsidian/90 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target === this) closeCvModal()">
+    <div class="glass-card max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-3xl p-6 sm:p-8 space-y-6 border-cyan/50 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800 sticky top-0 bg-slateDeep/95 backdrop-blur-md z-10 -mx-6 -mt-6 px-6 pt-6 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
+        <div>
+          <span class="text-xs font-mono text-cyan-light">CURRICULUM VITAE • OFFICIAL RECORD</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white">Nhial Gach Tut (Yohanis Nhial)</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="downloadCvHtml()" class="px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-gold text-obsidian hover:bg-gold-light">
+            <i class="fa-solid fa-file-code mr-1"></i> Download (.html)
+          </button>
+          <button type="button" onclick="downloadCvMarkdown()" class="px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-cyan/20 text-cyan-light border border-cyan/40 hover:bg-cyan/30">
+            <i class="fa-solid fa-file-lines mr-1"></i> Download (.md)
+          </button>
+          <button type="button" onclick="copyCvText()" class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-obsidian text-slate-200 border border-slate-700 hover:border-gold/40">
+            <i class="fa-regular fa-copy mr-1"></i> Copy
+          </button>
+          <button type="button" onclick="closeCvModal()" aria-label="Close CV Modal" class="p-2 rounded-xl bg-obsidian text-slate-300 hover:text-gold-light border border-slate-800">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="cv-modal-body" class="space-y-5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div>
+          <p class="font-semibold text-gold-light">IT Instructor | Founder &amp; Lead Instructor at NAATH TECH ACADEMY | Microsoft Certified: Fabric Data Engineer Associate | PMP®</p>
+          <p class="font-mono text-xs text-slate-400 mt-1">Gambella, Ethiopia • +251 903 359 976 • yohanisnhial@gmail.com • github.com/tongolbolpot</p>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-white uppercase tracking-wider font-mono text-cyan-light mb-1.5">Education</h4>
+          <ul class="space-y-1.5">
+            <li><strong class="text-white">B.Sc. in Information Technology</strong> — Wolaita Sodo University (Graduated June 27, 2026; CGPA: 3.36; National Exit Exam Pass: 69%).</li>
+            <li><strong class="text-white">B.Sc. in Computer Science</strong> — University of the People (2026–Present).</li>
+            <li><strong class="text-white">Level IV in Web Development &amp; Database Administration</strong> — Mekdela College, Gambella Campus.</li>
+            <li><strong class="text-white">ESSLCE &amp; EGSECE</strong> — Gambella Secondary and Preparatory School.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-white uppercase tracking-wider font-mono text-gold-light mb-1.5">Experience, Online Teaching &amp; Internships</h4>
+          <ul class="space-y-1.5">
+            <li><strong class="text-white">Founder &amp; Lead Instructor — NAATH TECH ACADEMY:</strong> Teaching 180+ online learners on WhatsApp and web portal, including Nuer youth and community members, in basic computing, internet skills, data analysis, cybersecurity, and AI; partnering with IT TECH CENTRE (Gatluak Pur).</li>
+            <li><strong class="text-white">IT Instructor — Newland Computer Centre:</strong> Microsoft Office, computer fundamentals, troubleshooting, HTML/CSS/JS, and Python.</li>
+            <li><strong class="text-white">Classroom Teacher (Grades 11 &amp; 12) — Community School, Gambella (2022–2024).</strong></li>
+            <li><strong class="text-white">Internships:</strong> AFRIMENT (Data Analysis, June 2026), Auspify Technologies (Python Data Analysis, Oct 2026), SaiKet Systems, Oasis Infobyte, CodeAlpha, and AustPy.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-white uppercase tracking-wider font-mono text-cyan-light mb-1.5">Books &amp; Flagship Credentials</h4>
+          <ul class="space-y-1.5">
+            <li><strong class="text-white">Books:</strong> <em>Nuer Is One Nation</em> (unity, shared heritage, peacebuilding, and collective progress), <em>Breaking Down Modern Tech: A Beginner’s Guide</em>, and NAATH TECH ACADEMY PDF study manuals.</li>
+            <li><strong class="text-white">Certifications (28 Total):</strong> Microsoft Certified: Fabric Data Engineer Associate (ID: EBD22FA6D699834D), PMP® (Cert #4438834), EF SET English (87/100 B2), IBM/Coursera SQL &amp; Python, 4 Udacity Nanodegrees, 4 Cisco Networking Academy credentials, IGPCM diplomas, and more.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN PHOTO LIGHTBOX MODAL ==================== -->
+  <div id="lightbox-modal" class="hidden fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target === this) closeLightbox()">
+    <div class="max-w-4xl w-full space-y-4">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <span id="lb-filename" class="text-xs font-mono text-cyan-light">1000057769.png</span>
+          <h3 id="lb-title" class="text-lg sm:text-xl font-bold text-white">Official Portrait</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="triggerDeviceUpload(currentLightboxIndex)" class="px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-gold/20 text-gold-light border border-gold/40 hover:bg-gold/30">
+            <i class="fa-solid fa-upload mr-1"></i> Replace Photo
+          </button>
+          <button type="button" onclick="closeLightbox()" aria-label="Close Lightbox" class="p-2.5 rounded-xl bg-slateDeep text-slate-200 hover:text-gold-light border border-slate-700">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative rounded-2xl overflow-hidden bg-slateDeep border border-slate-800 flex items-center justify-center">
+        <img id="lb-image" src="" alt="Lightbox Preview" class="max-h-[70vh] w-auto object-contain" />
+        <button type="button" onclick="stepLightbox(-1)" aria-label="Previous Photo" class="absolute left-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-obsidian/80 text-white border border-slate-700 hover:border-gold-light hover:text-gold-light">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" onclick="stepLightbox(1)" aria-label="Next Photo" class="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-obsidian/80 text-white border border-slate-700 hover:border-cyan-light hover:text-cyan-light">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+        <span id="lb-subtitle">Nhial Gach Tut (Yohanis Nhial)</span>
+        <span id="lb-counter">1 / 9</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // 1. REALISTIC ATMOSPHERIC DEPTH CANVAS (Architectural Studio Grid + Circuit Nodes + Optical Grain)
+    function renderRealisticDepthCanvas() {
+      const canvas = document.getElementById('realistic-depth-canvas');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const baseGrad = ctx.createLinearGradient(0, 0, width * 0.85, height);
+      baseGrad.addColorStop(0, '#060a13');
+      baseGrad.addColorStop(0.5, '#0b1222');
+      baseGrad.addColorStop(1, '#070b14');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      const step = 64;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= width; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      const cols = Math.ceil(width / step);
+      const rows = Math.ceil(height / step);
+      for (let r = 1; r < rows; r += 2) {
+        for (let c = 1; c < cols; c += 2) {
+          const hash = ((r * 73 + c * 137) % 19);
+          if (hash < 5) {
+            const cx = c * step;
+            const cy = r * step;
+            ctx.strokeStyle = hash % 2 === 0 ? 'rgba(245, 158, 11, 0.09)' : 'rgba(34, 211, 238, 0.09)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + step, cy);
+            ctx.lineTo(cx + step * 1.5, cy + step * 0.5);
+            ctx.stroke();
+
+            ctx.fillStyle = hash % 2 === 0 ? 'rgba(251, 191, 36, 0.22)' : 'rgba(34, 211, 238, 0.22)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      const grainCount = Math.min(2600, Math.floor((width * height) / 550));
+      for (let i = 0; i < grainCount; i++) {
+        const gx = ((i * 2654435761) >>> 0) % width;
+        const gy = (((i * 2246822519) ^ (i * 13)) >>> 0) % height;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.022)' : 'rgba(15, 23, 42, 0.04)';
+        ctx.fillRect(gx, gy, 1.5, 1.5);
+      }
+    }
+
+    function dismissWelcomeBar() {
+      const bar = document.getElementById('top-welcome-bar');
+      if (bar) bar.classList.add('hidden');
+    }
+
+    // 2. CUSTOM SVG EMBLEM GENERATOR FOR CERTIFICATIONS
+    function getCertEmblemSvg(issuer, category) {
+      const lower = (issuer || '').toLowerCase();
+      if (lower.includes('microsoft')) {
+        return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="9" height="9"/><rect x="13" y="2" width="9" height="9"/><rect x="2" y="13" width="9" height="9"/><rect x="13" y="13" width="9" height="9"/></svg>`;
+      }
+      if (lower.includes('pmi') || lower.includes('project management')) {
+        return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+      }
+      if (lower.includes('ef set') || lower.includes('english')) {
+        return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`;
+      }
+      if (lower.includes('cisco')) {
+        return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 10v4M10 7v10M14 5v14M18 8v8"/></svg>`;
+      }
+      if (lower.includes('udacity')) {
+        return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 6v8a7 7 0 0 0 14 0V6"/><path d="M19 10v4a4 4 0 0 1-8 0v-4"/></svg>`;
+      }
+      if (lower.includes('ibm') || lower.includes('coursera') || category === 'data-ai') {
+        return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>`;
+      }
+      if (category === 'leadership') {
+        return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15l-3.5 2 1-4L6 10l4-.5L12 6l2 3.5 4 .5-3.5 3 1 4z"/></svg>`;
+      }
+      return `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>`;
+    }
+
+    // 3. COMPLETE 28 VERIFIED CERTIFICATIONS DATA & SEARCH/FILTER ENGINE
+    const CERTIFICATIONS_DATA = [
+      { title: 'Microsoft Certified: Fabric Data Engineer Associate', issuer: 'Microsoft', date: 'June 28, 2026', detail: 'Credential ID: EBD22FA6D699834D • Cert #: 4CK423-70BFC6', category: 'flagship', badge: 'Microsoft Certified' },
+      { title: 'Project Management Professional (PMP®)', issuer: 'Project Management Institute (PMI)', date: 'June 29, 2026', detail: 'PMI Certification #: 4438834 • Valid through June 2029', category: 'flagship', badge: 'PMI Global PMP®' },
+      { title: 'EF SET English Certificate (87/100 — B2 Upper Intermediate)', issuer: 'EF Standard English Test', date: 'May 14, 2026', detail: 'Reading: 92 • Listening: 82 • Verify: cert.efset.org/a5MTRV', category: 'flagship', badge: 'CEFR B2 (87/100)' },
+
+      { title: 'Databases and SQL for Data Science with Python', issuer: 'IBM & Coursera', date: 'June 16, 2026', detail: 'Verify: coursera.org/verify/WRE65JLNXNYZ', category: 'data-ai', badge: 'IBM Verified' },
+      { title: 'Data Analysis Fundamentals Nanodegree', issuer: 'Udacity (Part of Accenture)', date: 'April 17, 2025', detail: 'Verify ID: 218935c-f36d-11ef-b705-d3c48f478476', category: 'data-ai', badge: 'Udacity Nanodegree' },
+      { title: 'Artificial Intelligence Fundamentals Nanodegree', issuer: 'Udacity (Part of Accenture)', date: 'December 1, 2024', detail: 'Verify ID: d6e48a0-a8-11ef-8afb-cfec2862d864', category: 'data-ai', badge: 'Udacity Nanodegree' },
+      { title: 'Data Analyst Bootcamp 2026', issuer: 'Analyst Builder (Alexander Freberg)', date: '2026', detail: 'SQL, Excel, Tableau, Power BI & Python Analytics', category: 'data-ai', badge: 'Bootcamp Graduate' },
+      { title: 'Introduction to Neural Network', issuer: 'Great Learning Academy', date: 'November 2024', detail: 'Deep Learning & Neural Architecture Foundations', category: 'data-ai', badge: 'AI Foundations' },
+      { title: 'Basics of Python Data Wrangling', issuer: 'Great Learning Academy', date: 'November 2024', detail: 'Data Cleaning, Transformation & Pandas Pipelines', category: 'data-ai', badge: 'Python Data' },
+      { title: 'Microsoft Excel for Data Analysis', issuer: 'Verified Professional Credential', date: '2025', detail: 'Pivot Tables, Power Query, Formulas & Dashboards', category: 'data-ai', badge: 'Data Analytics' },
+      { title: 'Introduction to SQL', issuer: 'Verified Professional Credential', date: '2025', detail: 'Relational Queries, Joins, Aggregations & Schema Design', category: 'data-ai', badge: 'Database Querying' },
+
+      { title: 'Programming Fundamentals Nanodegree', issuer: 'Udacity (Part of Accenture)', date: 'November 28, 2024', detail: 'Verify ID: e142408-ac83-11ef-9adb-3b87d498380f', category: 'software-net', badge: 'Udacity Nanodegree' },
+      { title: 'Android Developer Fundamentals Nanodegree', issuer: 'Udacity (Part of Accenture)', date: 'October 20, 2024', detail: 'Verify ID: d375fb76-8bdb-11ef-9b66-ebdd1cd31ce3', category: 'software-net', badge: 'Udacity Nanodegree' },
+      { title: 'Introduction to Cybersecurity', issuer: 'Cisco Networking Academy', date: 'October 30, 2024', detail: 'Threat Defense, Online Safety & Organizational Security', category: 'software-net', badge: 'Cisco Verified' },
+      { title: 'Ethical Hacker', issuer: 'Cisco Networking Academy', date: 'November 17, 2024', detail: 'Penetration Testing, Vulnerability Scanning & Exploitation Defense', category: 'software-net', badge: 'Cisco Verified' },
+      { title: 'Networking Basics', issuer: 'Cisco Networking Academy', date: 'January 17, 2025', detail: 'IPv4/IPv6 Addressing, Ethernet, Routers & Wireless Security', category: 'software-net', badge: 'Cisco Verified' },
+      { title: 'Networking Devices and Initial Configuration', issuer: 'Cisco Networking Academy', date: 'December 16, 2024', detail: 'Cisco IOS, Subnetting, ARP, DNS & DHCP Services', category: 'software-net', badge: 'Cisco Verified' },
+      { title: 'Git and GitHub Version Control', issuer: 'Verified Developer Credential', date: '2025', detail: 'Branching, Pull Requests, Collaborative Repositories & Pages', category: 'software-net', badge: 'DevOps & Git' },
+      { title: 'Linux Fundamentals', issuer: 'Verified Systems Credential', date: '2025', detail: 'CLI Administration, Permissions, Shell Scripting & File Systems', category: 'software-net', badge: 'Systems Admin' },
+      { title: 'Cloud Computing Fundamentals', issuer: 'Verified Cloud Credential', date: '2025', detail: 'Cloud Architecture, Virtualization & Distributed Services', category: 'software-net', badge: 'Cloud Foundations' },
+      { title: 'Diploma in Computer Application (DCA)', issuer: 'DCA Course Institute', date: '2024', detail: 'Score: 31/50 • Computer Applications & Office Systems', category: 'software-net', badge: 'DCA Certified' },
+
+      { title: 'Professional Diploma in Peace and Conflict Management', issuer: 'Institute of Global Peace & Conflict Management (IGPCM)', date: 'March 7, 2026', detail: 'RC: 1787595 • Accredited by American Council of Training & Development', category: 'leadership', badge: 'Professional Diploma' },
+      { title: 'Professional Diploma in Peace and Sustainable Development', issuer: 'Institute of Global Peace & Conflict Management (IGPCM)', date: 'August 8, 2025', detail: 'RC: 1787595 • Affiliate of Protestant University of West Africa', category: 'leadership', badge: 'Professional Diploma' },
+      { title: 'From Problem to Plan: Identifying Business Opportunities', issuer: 'University of the People (UoPeople)', date: 'October 20, 2026', detail: 'Verify ID: fbe58c20-f011-445e-be26-051a08fd6928', category: 'leadership', badge: 'Strategic Planning' },
+      { title: 'Monitoring and Evaluation Practices', issuer: 'International Rescue Committee (IRC) / DisasterReady', date: 'November 23, 2024', detail: 'Humanitarian Program M&E Frameworks & Impact Tracking', category: 'leadership', badge: 'IRC & DisasterReady' },
+      { title: 'Introduction to Human Resource Management in Humanitarian Contexts', issuer: 'Save the Children / DisasterReady', date: 'November 22, 2024', detail: 'People Management & Humanitarian Operations', category: 'leadership', badge: 'Save the Children' },
+      { title: 'Applied Digital Skills: Program a Progress Bar', issuer: 'Grow with Google', date: 'October 19, 2024', detail: 'Interactive Apps Script & Digital Workflow Automation', category: 'leadership', badge: 'Grow with Google' },
+      { title: 'Applied Digital Skills: Digital Art & Game', issuer: 'Grow with Google', date: 'October 15, 2024', detail: 'Interactive Digital Design & Game Mechanics', category: 'leadership', badge: 'Grow with Google' },
+    ];
+
+    let activeCertCategory = 'all';
+
+    function setCertCategory(category) {
+      activeCertCategory = category;
+      document.querySelectorAll('.cert-cat-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-cert-cat') === category;
+        btn.className = isSelected
+          ? 'cert-cat-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-gold text-obsidian transition-colors'
+          : 'cert-cat-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-300 border border-slate-700 hover:border-cyan/40 transition-colors';
+      });
+      renderCertifications();
+    }
+
+    function renderCertifications() {
+      const grid = document.getElementById('certifications-grid');
+      const query = (document.getElementById('cert-search-input')?.value || '').trim().toLowerCase();
+      if (!grid) return;
+
+      const filtered = CERTIFICATIONS_DATA.filter((item) => {
+        const matchesCat = activeCertCategory === 'all' || item.category === activeCertCategory;
+        const matchesQuery =
+          !query ||
+          item.title.toLowerCase().includes(query) ||
+          item.issuer.toLowerCase().includes(query) ||
+          item.detail.toLowerCase().includes(query) ||
+          item.badge.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-sm text-slate-400">No certifications match your search filter. Try another keyword.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((cert) => {
+        const isFlagship = cert.category === 'flagship';
+        const isData = cert.category === 'data-ai';
+        const pillClass = isFlagship
+          ? 'bg-gold/20 text-gold-light border-gold/40'
+          : isData
+          ? 'bg-cyan/15 text-cyan-light border-cyan/35'
+          : 'bg-slate-800 text-slate-200 border-slate-700';
+        const emblemClass = isFlagship
+          ? 'bg-gold/15 border-gold/40 text-gold-light'
+          : 'bg-cyan/15 border-cyan/35 text-cyan-light';
+
+        return `
+          <article class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${emblemClass}">
+                    ${getCertEmblemSvg(cert.issuer, cert.category)}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold border truncate ${pillClass}">
+                    ${cert.badge}
+                  </span>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400 shrink-0">${cert.date}</span>
+              </div>
+              <h3 class="text-base font-bold text-white leading-snug">${cert.title}</h3>
+              <p class="text-xs font-semibold text-cyan-light mt-1">${cert.issuer}</p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-slate-800/90 text-[11px] font-mono text-slate-400 break-words">
+              ${cert.detail}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 4. FILTERABLE INTERNSHIPS
+    function filterInternships(status) {
+      document.querySelectorAll('.intern-card').forEach((card) => {
+        const cardStatus = card.getAttribute('data-intern-status');
+        card.classList.toggle('hidden', status !== 'all' && cardStatus !== status);
+      });
+
+      document.querySelectorAll('.intern-filter-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-intern-filter') === status;
+        btn.className = isSelected
+          ? 'intern-filter-btn px-4 py-2 rounded-xl text-xs font-mono font-bold bg-gold text-obsidian transition-colors'
+          : 'intern-filter-btn px-4 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-300 border border-slate-700 hover:border-cyan/50 transition-colors';
+      });
+    }
+
+    // 5. FILTERABLE PROJECTS
+    function filterProjects(category) {
+      document.querySelectorAll('.proj-card').forEach((card) => {
+        const cat = card.getAttribute('data-proj-cat');
+        card.classList.toggle('hidden', category !== 'all' && cat !== category);
+      });
+
+      document.querySelectorAll('.proj-filter-btn').forEach((btn) => {
+        const isSelected = btn.getAttribute('data-proj-filter') === category;
+        btn.className = isSelected
+          ? 'proj-filter-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-gold text-obsidian transition-colors'
+          : 'proj-filter-btn px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-slateDeep text-slate-300 border border-slate-700 hover:border-cyan/50 transition-colors';
+      });
+    }
+
+    // 6. INTERACTIVE 9-PHOTO LIGHTBOX GALLERY WITH CANVAS FALLBACK & DEVICE UPLOAD
+    const GALLERY_ITEMS = [
+      { filename: '1000057769.png', tag: 'Official Portrait Logo', title: 'Nhial Gach Tut (Yohanis Nhial)', subtitle: 'IT Instructor • Fabric Data Engineer • PMP®', accent: '#fbbf24', secondary: '#22d3ee', badge: 'NGT' },
+      { filename: '1000045568.png', tag: 'Academy Emblem', title: 'NAATH TECH ACADEMY', subtitle: 'Teaching 180+ Online Learners & Nuer Youth', accent: '#22d3ee', secondary: '#fbbf24', badge: 'NTA' },
+      { filename: '1000050500.jpg', tag: 'Academic Milestone', title: 'Graduation & Academic Excellence', subtitle: 'B.Sc. IT (WSU, 3.36 CGPA, 69% Exit Exam)', accent: '#fbbf24', secondary: '#22d3ee', badge: 'B.Sc.' },
+      { filename: '1000044260.jpg', tag: 'Editorial Portrait', title: 'Vision & Continuous Growth', subtitle: 'B.Sc. CS Student at University of the People', accent: '#fbbf24', secondary: '#22d3ee', badge: 'CS' },
+      { filename: '1000052819.png', tag: 'Executive Leadership', title: 'Founder & Project Leader', subtitle: 'PMP® Certified • Author of Nuer Is One Nation', accent: '#fbbf24', secondary: '#22d3ee', badge: 'PMP®' },
+      { filename: '1000033062.png', tag: 'Media & Production', title: 'Digital Media, Games & AI Music', subtitle: 'Last Homeland • Multilingual AI Audio', accent: '#22d3ee', secondary: '#fbbf24', badge: 'MEDIA' },
+      { filename: '1000031244.png', tag: 'Personal Brand', title: 'Yohanis Nhial — Gambella, Ethiopia', subtitle: 'English (B2 87/100) • Amharic • Thok Naath', accent: '#fbbf24', secondary: '#22d3ee', badge: 'YN' },
+      { filename: '1000031176.png', tag: 'Youth Innovation', title: 'Community & EdTech Mentorship', subtitle: 'Partnered with IT TECH CENTRE (Gatluak Pur)', accent: '#22d3ee', secondary: '#fbbf24', badge: 'EDTECH' },
+      { filename: '1000029126.png', tag: 'Tech Studio & Data', title: 'Data Engineering & Software Workspace', subtitle: 'Microsoft Fabric • Python • SQL • Git', accent: '#22d3ee', secondary: '#fbbf24', badge: 'DATA' },
+    ];
+
+    function buildCanvasArtwork(item) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 480;
+      const ctx = canvas.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, 720, 480);
+      bg.addColorStop(0, '#070b14');
+      bg.addColorStop(0.5, '#0f172a');
+      bg.addColorStop(1, '#162440');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 720, 480);
+
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      ctx.fillStyle = item.accent;
+      ctx.beginPath();
+      ctx.arc(580, 100, 140, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = item.secondary;
+      ctx.beginPath();
+      ctx.arc(140, 390, 140, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = item.accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, 20, 680, 440);
+
+      ctx.save();
+      ctx.fillStyle = '#070b14';
+      ctx.strokeStyle = item.secondary;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(360, 165, 72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = item.accent;
+      ctx.font = '800 28px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.badge, 360, 166);
+      ctx.restore();
+
+      ctx.fillStyle = item.secondary;
+      ctx.font = '600 14px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(item.tag.toUpperCase() + '  •  ' + item.filename, 360, 272);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 28px Inter, sans-serif';
+      ctx.fillText(item.title, 360, 316);
+
+      ctx.fillStyle = item.accent;
+      ctx.font = '600 17px Inter, sans-serif';
+      ctx.fillText(item.subtitle, 360, 354);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '13px "JetBrains Mono", monospace';
+      ctx.fillText('Nhial Gach Tut (Yohanis Nhial) • Gambella, Ethiopia', 360, 412);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    const DEFAULT_GALLERY_URLS = GALLERY_ITEMS.map(buildCanvasArtwork);
+    let activeUploadIndex = 0;
+    let currentLightboxIndex = 0;
+
+    function getGalleryPhotoSrc(idx) {
+      try {
+        const stored = localStorage.getItem('nhial_portfolio_img_' + idx);
+        if (stored) return stored;
+      } catch (e) {}
+      return DEFAULT_GALLERY_URLS[idx];
+    }
+
+    function refreshAllImages() {
+      const portraitLogoSrc = getGalleryPhotoSrc(0);
+      const navLogo = document.getElementById('nav-portrait-logo');
+      if (navLogo) navLogo.src = portraitLogoSrc;
+
+      const heroLogo = document.getElementById('hero-portrait-logo');
+      if (heroLogo) heroLogo.src = portraitLogoSrc;
+
+      const footerLogo = document.getElementById('footer-portrait-logo');
+      if (footerLogo) footerLogo.src = portraitLogoSrc;
+
+      GALLERY_ITEMS.forEach((_, idx) => {
+        const imgEl = document.getElementById('gallery-card-img-' + idx);
+        if (imgEl) imgEl.src = getGalleryPhotoSrc(idx);
+      });
+
+      let hasCustom = false;
+      for (let i = 0; i < GALLERY_ITEMS.length; i++) {
+        try {
+          if (localStorage.getItem('nhial_portfolio_img_' + i)) {
+            hasCustom = true;
+            break;
+          }
+        } catch (e) {}
+      }
+      const resetBtn = document.getElementById('reset-gallery-btn');
+      if (resetBtn) resetBtn.classList.toggle('hidden', !hasCustom);
+    }
+
+    function renderGalleryGrid() {
+      const grid = document.getElementById('gallery-grid');
+      if (!grid) return;
+
+      grid.innerHTML = GALLERY_ITEMS.map((item, idx) => `
+        <article class="glass-card rounded-2xl p-4 flex flex-col justify-between group">
+          <div>
+            <div onclick="openLightbox(${idx})" class="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-obsidian border border-slate-800 mb-3.5 cursor-pointer">
+              <img id="gallery-card-img-${idx}" src="${getGalleryPhotoSrc(idx)}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+              <div class="absolute inset-0 bg-obsidian/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span class="px-3 py-1.5 rounded-xl bg-obsidian/90 border border-gold/50 text-xs font-mono text-gold-light">
+                  <i class="fa-solid fa-expand mr-1"></i> Fullscreen
+                </span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono text-cyan-light">${item.filename}</span>
+              <span class="text-[11px] font-mono text-gold-light">${item.tag}</span>
+            </div>
+            <h3 class="text-base font-bold text-white mt-1">${item.title}</h3>
+            <p class="text-xs text-slate-400 mt-0.5">${item.subtitle}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+            <button type="button" onclick="openLightbox(${idx})" class="text-xs font-mono text-slate-300 hover:text-cyan-light">
+              <i class="fa-solid fa-eye mr-1"></i> View
+            </button>
+            <button type="button" onclick="triggerDeviceUpload(${idx})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-gold/15 text-gold-light border border-gold/35 hover:bg-gold/25 transition-colors">
+              <i class="fa-solid fa-upload"></i> Upload Photo
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function triggerDeviceUpload(idx) {
+      activeUploadIndex = idx;
+      const input = document.getElementById('device-photo-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function syncLocalImageFiles() {
+      let foundCount = 0;
+      GALLERY_ITEMS.forEach((item, idx) => {
+        const probe = new Image();
+        probe.onload = () => {
+          foundCount++;
+          try {
+            localStorage.setItem('nhial_portfolio_img_' + idx, item.filename);
+          } catch (e) {}
+          refreshAllImages();
+          showToast('Local Image Synced', `Loaded ${foundCount} matching file(s) from your folder.`);
+        };
+        probe.src = item.filename;
+      });
+      showToast('Scanning Local Folder', 'Checking for local files (1000057769.png, 1000045568.png, etc.)...');
+    }
+
+    function resetGalleryToDefault() {
+      for (let i = 0; i < GALLERY_ITEMS.length; i++) {
+        try {
+          localStorage.removeItem('nhial_portfolio_img_' + i);
+        } catch (e) {}
+      }
+      refreshAllImages();
+      if (!document.getElementById('lightbox-modal').classList.contains('hidden')) {
+        updateLightboxContent();
+      }
+      showToast('Artwork Restored', 'Default Canvas portfolio visuals have been restored.');
+    }
+
+    function openLightbox(idx) {
+      currentLightboxIndex = idx;
+      updateLightboxContent();
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+    }
+
+    function stepLightbox(delta) {
+      currentLightboxIndex = (currentLightboxIndex + delta + GALLERY_ITEMS.length) % GALLERY_ITEMS.length;
+      updateLightboxContent();
+    }
+
+    function updateLightboxContent() {
+      const item = GALLERY_ITEMS[currentLightboxIndex];
+      document.getElementById('lb-filename').textContent = item.filename + ' • ' + item.tag;
+      document.getElementById('lb-title').textContent = item.title;
+      document.getElementById('lb-subtitle').textContent = item.subtitle;
+      document.getElementById('lb-counter').textContent = `${currentLightboxIndex + 1} / ${GALLERY_ITEMS.length}`;
+      document.getElementById('lb-image').src = getGalleryPhotoSrc(currentLightboxIndex);
+    }
+
+    // 7. BOOK MODALS & CV GENERATOR / DOWNLOADER
+    function openNuerBookModal() {
+      document.getElementById('nuer-book-modal').classList.remove('hidden');
+    }
+
+    function closeNuerBookModal() {
+      document.getElementById('nuer-book-modal').classList.add('hidden');
+    }
+
+    function openBookModal() {
+      document.getElementById('book-modal').classList.remove('hidden');
+    }
+
+    function closeBookModal() {
+      document.getElementById('book-modal').classList.add('hidden');
+    }
+
+    function openCvModal() {
+      document.getElementById('cv-modal').classList.remove('hidden');
+    }
+
+    function closeCvModal() {
+      document.getElementById('cv-modal').classList.add('hidden');
+    }
+
+    function buildCvMarkdown() {
+      const certLines = CERTIFICATIONS_DATA.map((c) => `- ${c.title} — ${c.issuer} (${c.date}) | ${c.detail}`).join('\n');
+      return [
+        '# NHIAL GACH TUT (YOHANIS NHIAL) — CURRICULUM VITAE',
+        '**Location:** Gambella, Ethiopia | **Phone/WhatsApp:** +251 903 359 976 | **Email:** yohanisnhial@gmail.com',
+        '**GitHub:** https://github.com/tongolbolpot | **Academy Portal:** https://tongolbolpot.github.io/NAATH-TECH-ACADEMY-PORTFOLLIO/',
+        '',
+        '## Professional Summary',
+        'IT Instructor, Founder & Lead Instructor at NAATH TECH ACADEMY (180+ online learners), Microsoft Certified: Fabric Data Engineer Associate, and Project Management Professional (PMP®). Dedicated to online tech education for Nuer youth and community members, data & software engineering, and authored works including "Nuer Is One Nation" and "Breaking Down Modern Tech: A Beginner\'s Guide".',
+        '',
+        '## Education',
+        '- **B.Sc. in Information Technology** — Wolaita Sodo University (Graduated June 27, 2026; CGPA: 3.36; National Exit Exam Pass: 69%)',
+        '- **B.Sc. in Computer Science** — University of the People (2026–Present)',
+        '- **Level IV in Web Development & Database Administration** — Mekdela College, Gambella Campus',
+        '- **ESSLCE & EGSECE** — Gambella Secondary and Preparatory School',
+        '',
+        '## Leadership, Online Teaching & Work Experience',
+        '- **Founder & Lead Instructor — NAATH TECH ACADEMY:** Teaching 180+ online learners on WhatsApp and web portal, including Nuer youth and community members, in basic computing, internet skills, data analysis, cybersecurity, and AI; partnering with IT TECH CENTRE (Gatluak Pur).',
+        '- **IT Instructor — Newland Computer Centre (Gambella):** Microsoft Office, computer fundamentals, troubleshooting, HTML/CSS/JS, and Python.',
+        '- **Classroom Teacher (Grades 11 & 12) — Community School, Gambella (2022–2024).',
+        '',
+        '## Internships',
+        '- **AFRIMENT:** Career Enhancement Internship in Data Analysis (Completed June 2026)',
+        '- **Auspify Technologies:** Python Data Analysis Intern (Completed Oct 2026; 6-task Netflix dataset EDA)',
+        '- **SaiKet Systems:** Software Development & Data Analysis Intern (Selected / Active Nov 2026)',
+        '- **Oasis Infobyte:** Software Development & Data Analysis Intern (Selected / Active Nov 2026)',
+        '- **CodeAlpha:** Software Development & Data Analysis Intern (Selected / Active Nov 2026)',
+        '- **AustPy:** Python Software & Data Analysis Intern (Selected / Active Nov 2026)',
+        '',
+        '## Books & Publications',
+        '- *Nuer Is One Nation* — Authored by Nhial Gach Tut (Yohanis Nhial): unity, shared heritage, peacebuilding, and collective progress.',
+        '- *Breaking Down Modern Tech: A Beginner\'s Guide* — Authored by Nhial Gach Tut (Yohanis Nhial).',
+        '- NAATH TECH ACADEMY PDF Study Manuals & Syllabus.',
+        '',
+        '## Verified Certifications (28)',
+        certLines,
+      ].join('\n');
+    }
+
+    function triggerBlobDownload(filename, mimeType, content) {
+      try {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast('CV Downloaded', `Saved ${filename} to your device.`);
+      } catch (err) {
+        copyToClipboard(content, 'CV Copied');
+      }
+    }
+
+    function downloadCvMarkdown() {
+      triggerBlobDownload('Nhial_Gach_Tut_CV.md', 'text/markdown;charset=utf-8', buildCvMarkdown());
+    }
+
+    function downloadCvHtml() {
+      const cvHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curriculum Vitae — Nhial Gach Tut (Yohanis Nhial)</title>
+  <style>
+    body { font-family: Inter, Arial, sans-serif; line-height: 1.55; color: #0f172a; max-width: 860px; margin: 32px auto; padding: 0 20px; }
+    h1 { margin: 0 0 4px; font-size: 28px; color: #0f172a; }
+    .sub { color: #b45309; font-weight: 700; margin-bottom: 8px; }
+    .meta { font-size: 13px; color: #475569; margin-bottom: 20px; border-bottom: 2px solid #0f172a; padding-bottom: 12px; }
+    h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #0e7490; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 22px; }
+    ul { padding-left: 18px; }
+    li { margin-bottom: 6px; }
+    .print-bar { background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+    @media print { .print-bar { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <span><strong>Printable CV</strong> — Use Print / Save as PDF in your browser to export a PDF.</span>
+    <button onclick="window.print()" style="padding:6px 12px;cursor:pointer;font-weight:700;">Print / Save PDF</button>
+  </div>
+  <h1>Nhial Gach Tut (Yohanis Nhial)</h1>
+  <div class="sub">IT Instructor | Founder &amp; Lead Instructor at NAATH TECH ACADEMY | Microsoft Certified: Fabric Data Engineer Associate | PMP®</div>
+  <div class="meta">Gambella, Ethiopia • +251 903 359 976 • yohanisnhial@gmail.com • github.com/tongolbolpot</div>
+  <h2>Education</h2>
+  <ul>
+    <li><strong>B.Sc. in Information Technology</strong> — Wolaita Sodo University (Graduated June 27, 2026; CGPA: 3.36; National Exit Exam Pass: 69%).</li>
+    <li><strong>B.Sc. in Computer Science</strong> — University of the People (2026–Present).</li>
+    <li><strong>Level IV in Web Development &amp; Database Administration</strong> — Mekdela College, Gambella Campus.</li>
+    <li><strong>ESSLCE &amp; EGSECE</strong> — Gambella Secondary and Preparatory School.</li>
+  </ul>
+  <h2>Leadership, Online Teaching &amp; Experience</h2>
+  <ul>
+    <li><strong>Founder &amp; Lead Instructor — NAATH TECH ACADEMY:</strong> Teaching 180+ online learners on WhatsApp and web portal, including Nuer youth and community members, in basic computing, internet skills, data analysis, cybersecurity, and AI; collaborating with IT TECH CENTRE (Gatluak Pur).</li>
+    <li><strong>IT Instructor — Newland Computer Centre (Gambella):</strong> Microsoft Office, computer fundamentals, troubleshooting, HTML/CSS/JS, and Python.</li>
+    <li><strong>Classroom Teacher (Grades 11 &amp; 12) — Community School, Gambella (2022–2024).</strong></li>
+  </ul>
+  <h2>Internships</h2>
+  <ul>
+    <li><strong>AFRIMENT:</strong> Career Enhancement Internship in Data Analysis (June 2026).</li>
+    <li><strong>Auspify Technologies:</strong> Python Data Analysis Intern (Oct 2026; six-task Netflix dataset EDA).</li>
+    <li><strong>SaiKet Systems, Oasis Infobyte, CodeAlpha &amp; AustPy:</strong> Software &amp; Data Analysis Internships.</li>
+  </ul>
+  <h2>Books &amp; Certifications</h2>
+  <ul>
+    <li><strong>Books:</strong> <em>Nuer Is One Nation</em>, <em>Breaking Down Modern Tech: A Beginner's Guide</em>, and NAATH TECH ACADEMY PDF manuals.</li>
+    <li><strong>28 Verified Certifications:</strong> Microsoft Certified: Fabric Data Engineer Associate (ID: EBD22FA6D699834D), PMP® (#4438834), EF SET English (87/100 B2), IBM/Coursera SQL &amp; Python, 4 Udacity Nanodegrees, 4 Cisco Networking Academy credentials, and IGPCM diplomas.</li>
+  </ul>
+</body>
+</html>`;
+      triggerBlobDownload('Nhial_Gach_Tut_CV.html', 'text/html;charset=utf-8', cvHtml);
+    }
+
+    function copyCvText() {
+      copyToClipboard(buildCvMarkdown(), 'Full CV Copied');
+    }
+
+    // 8. CONTACT FORM COMPOSER & CLIPBOARD / TOAST HELPERS
+    function prefillInquiry(subjectText) {
+      const subInput = document.getElementById('inq-subject');
+      const msgInput = document.getElementById('inq-message');
+      if (subInput) subInput.value = subjectText;
+      if (msgInput && !msgInput.value.trim()) {
+        msgInput.value = `Hello Nhial Gach Tut,\n\nI am reaching out regarding "${subjectText}". I would love to connect and discuss further details.\n\nBest regards,`;
+      }
+      updateMailtoLink();
+    }
+
+    function buildFormattedInquiry() {
+      const name = document.getElementById('inq-name').value.trim() || 'Prospective Partner / Recruiter';
+      const email = document.getElementById('inq-email').value.trim() || 'Not specified';
+      const subject = document.getElementById('inq-subject').value.trim() || 'Portfolio Inquiry';
+      const body = document.getElementById('inq-message').value.trim() || '';
+      return `To: Nhial Gach Tut (yohanisnhial@gmail.com)\nFrom: ${name} (${email})\nSubject: ${subject}\n\n${body}`;
+    }
+
+    function updateMailtoLink() {
+      const subject = encodeURIComponent(document.getElementById('inq-subject').value.trim() || 'Portfolio Inquiry');
+      const body = encodeURIComponent(buildFormattedInquiry());
+      const link = document.getElementById('mailto-launch-link');
+      if (link) link.href = `mailto:yohanisnhial@gmail.com?subject=${subject}&body=${body}`;
+    }
+
+    function handleInquirySubmit(event) {
+      event.preventDefault();
+      const formatted = buildFormattedInquiry();
+      document.getElementById('inquiry-preview-text').textContent = formatted;
+      document.getElementById('inquiry-preview-panel').classList.remove('hidden');
+      updateMailtoLink();
+      showToast('Inquiry Prepared', 'Review or copy your formatted message below.');
+    }
+
+    function copyComposedInquiry() {
+      const formatted = buildFormattedInquiry();
+      document.getElementById('inquiry-preview-text').textContent = formatted;
+      document.getElementById('inquiry-preview-panel').classList.remove('hidden');
+      copyToClipboard(formatted, 'Inquiry Copied');
+    }
+
+    function copyToClipboard(text, title) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'absolute';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(title || 'Copied to Clipboard', text.length > 55 ? text.slice(0, 52) + '...' : text);
+      } catch (err) {
+        showToast('Copy Ready', 'Please select and copy the text manually.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimeout = null;
+    function showToast(title, sub) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-sub').textContent = sub;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 3200);
+    }
+
+    // 9. MOBILE MENU & INITIALIZATION
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-menu-drawer');
+      const icon = document.getElementById('mobile-menu-icon');
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isHidden);
+      icon.className = isHidden ? 'fa-solid fa-xmark text-base' : 'fa-solid fa-bars text-base';
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobile-menu-drawer').classList.add('hidden');
+      document.getElementById('mobile-menu-icon').className = 'fa-solid fa-bars text-base';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderRealisticDepthCanvas();
+      window.addEventListener('resize', renderRealisticDepthCanvas);
+
+      renderCertifications();
+      renderGalleryGrid();
+      refreshAllImages();
+
+      const fileInput = document.getElementById('device-photo-input');
+      if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              localStorage.setItem('nhial_portfolio_img_' + activeUploadIndex, ev.target.result);
+            } catch (err) {}
+            refreshAllImages();
+            if (!document.getElementById('lightbox-modal').classList.contains('hidden')) {
+              updateLightboxContent();
+            }
+            showToast('Photo Updated', `Saved photo to Gallery Slot ${activeUploadIndex + 1}.`);
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        const lb = document.getElementById('lightbox-modal');
+        if (lb && !lb.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') stepLightbox(-1);
+          if (e.key === 'ArrowRight') stepLightbox(1);
+        }
+        if (e.key === 'Escape') {
+          closeBookModal();
+          closeNuerBookModal();
+          closeCvModal();
+        }
+      });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.06 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    });
+  </script>
+</body>
+</html>
